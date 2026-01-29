@@ -1,0 +1,69 @@
+{
+  "workbench.iconTheme": "material-icon-theme",
+  "workbench.colorTheme": "One Dark Pro Darker",
+  "editor.inlineSuggest.enabled": true,
+  "editor.fontFamily": "Fira Code",
+  "editor.fontLigatures": true,
+  "editor.fontWeight": "normal",
+  "editor.fontSize": 14,
+  "editor.formatOnSave": true,
+
+  // Biome as default formatter
+  "editor.defaultFormatter": "biomejs.biome",
+
+  // Disable Prettier (using Biome instead)
+  "prettier.enable": false,
+
+  // Biome code actions on save
+  "editor.codeActionsOnSave": {
+    "source.organizeImports.biome": "explicit",
+    "quickfix.biome": "explicit"
+  },
+
+  // File associations
+  "files.associations": {
+    "*.css": "css"
+  },
+
+  // Language-specific formatters
+  "[typescript]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+
+  // Keep shell-format for shell files
+  "[ignore]": {
+    "editor.defaultFormatter": "foxundermoon.shell-format"
+  },
+  "[properties]": {
+    "editor.defaultFormatter": "foxundermoon.shell-format"
+  },
+  "[shellscript]": {
+    "editor.defaultFormatter": "foxundermoon.shell-format"
+  },
+
+  // Markdown - use Biome or keep default
+  "[markdown]": {
+    "editor.defaultFormatter": "biomejs.biome"
+  },
+
+  // Spelling
+  "cSpell.words": []
+}

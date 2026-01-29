@@ -65,6 +65,8 @@ TypeScript Controllers + Types (YOU EDIT)
 
 All skills are in `.skills/`. Load the relevant skill before starting a specific task.
 
+> **📚 Always Use Context7:** When you need library documentation, API references, or setup instructions, use the Context7 MCP tool (`resolve-docs.md`). Specify the library ID (e.g., `/vercel/next.js`) for direct lookup.
+
 ### Project Skills (Custom)
 
 These are project-specific skills for this monorepo:
@@ -75,6 +77,7 @@ These are project-specific skills for this monorepo:
 | Frontend / React   | [frontend-development.md](.skills/frontend-development.md) |
 | Code generation    | [codegen.md](.skills/codegen.md)                           |
 | MCP tools          | [mcp-integration.md](.skills/mcp-integration.md)           |
+| Documentation      | [resolve-docs.md](.skills/resolve-docs.md) *(always apply)* |
 
 ### Community Skills (On-Demand)
 

@@ -12,19 +12,17 @@ The `lazy-dev-mcp` package provides an MCP (Model Context Protocol) server that 
 ## Key Files
 
 - **MCP Package**: `packages/lazy-dev-mcp/`
-- **Controllers**: `packages/api/src/controllers/` (source of truth)
-- **Types**: `packages/api/src/types.ts` (source of truth)
+- **OpenAPI Spec**: `packages/api/openapi.yaml`
 - **Generated Code**: `packages/api/src/gen/`
+- **Skills**: `.skills/`
 
 ## Available Tools
 
-The lazy-dev-mcp server provides these tools:
+### API Development Tools
 
-### 1. `analyze_openapi`
+#### 1. `analyze_openapi`
 
 Analyze the OpenAPI specification to understand available endpoints and schemas.
-
-**Input:**
 
 ```json
 {
@@ -32,23 +30,16 @@ Analyze the OpenAPI specification to understand available endpoints and schemas.
 }
 ```
 
-**What it does:**
-
-1. Parses `packages/api/openapi.yaml`
-2. Returns matching endpoints and schemas
-3. Shows available hooks for each endpoint
+**Returns:** Endpoints, schemas, generated hook names, and summary.
 
 **Use cases:**
-
 - Explore what endpoints exist before adding new ones
 - Find hook names to use in frontend code
 - Understand the API structure
 
-### 2. `analyze_payload`
+#### 2. `analyze_payload`
 
 Analyze TypeScript types for a generated hook.
-
-**Input:**
 
 ```json
 {
@@ -56,72 +47,16 @@ Analyze TypeScript types for a generated hook.
 }
 ```
 
-**What it does:**
-
-1. Looks up the hook in `packages/api/src/gen/hooks/`
-2. Extracts request/response types
-3. Returns full TypeScript type definitions
+**Returns:** Request/response types, query/mutation keys, and usage examples.
 
 **Use cases:**
-
 - Understand what data a hook returns
 - Find request body shape for mutations
-- Debug type issues
+- Get copy-paste usage examples
 
-### 3. `scaffold_page`
+#### 3. `generate_api_hook`
 
-Create a new page with API integration.
-
-**Input:**
-
-```json
-{
-  "pagePath": "dashboard",
-  "title": "Dashboard",
-  "features": ["useGetCounter", "useIncrementCounter"],
-  "includeStore": true
-}
-```
-
-**What it does:**
-
-1. Creates `apps/web/app/{pagePath}/page.tsx`
-2. Creates component file with hook integration
-3. Adds proper loading/error states
-4. Sets up cache invalidation
-5. Optionally includes Zustand store
-
-### 4. `scaffold_component`
-
-Create a reusable React component.
-
-**Input:**
-
-```json
-{
-  "name": "UserCard",
-  "type": "client",
-  "hooks": ["useGetUser"],
-  "props": [
-    { "name": "userId", "type": "string" },
-    { "name": "className", "type": "string", "optional": true }
-  ]
-}
-```
-
-**What it does:**
-
-1. Creates component in `apps/web/components/`
-2. Adds proper imports and hook usage
-3. Follows project conventions
-
-### 5. `generate_api_hook`
-
-> ⚠️ **Note:** This tool modifies `openapi.yaml` directly. However, the project uses **tsoa controllers** as the source of truth. For new endpoints, prefer creating controllers manually.
-
-Generate or update an API endpoint in the OpenAPI spec.
-
-**Input:**
+Generate a new API endpoint in the OpenAPI spec and run codegen.
 
 ```json
 {
@@ -136,45 +71,167 @@ Generate or update an API endpoint in the OpenAPI spec.
 }
 ```
 
-**Recommended workflow instead:**
+**Returns:** Generated hook name, endpoint path, and usage example.
 
-1. Create controller in `packages/api/src/controllers/`
-2. Add types in `packages/api/src/types.ts`
-3. Run `pnpm codegen`
+### Scaffolding Tools
+
+#### 4. `scaffold_page`
+
+Create a new Next.js page with API integration.
+
+```json
+{
+  "pagePath": "dashboard",
+  "title": "Dashboard",
+  "features": ["useGetCounter", "useIncrementCounter"],
+  "includeStore": true
+}
+```
+
+**What it does:**
+1. Creates `apps/nextjs/app/{pagePath}/page.tsx`
+2. Creates component file with hook integration
+3. Adds proper loading/error states
+4. Sets up cache invalidation
+5. Optionally includes Zustand store
+
+#### 5. `scaffold_component`
+
+Create a reusable React component.
+
+```json
+{
+  "name": "UserCard",
+  "type": "client",
+  "location": "components",
+  "hooks": ["useGetUser"],
+  "props": [
+    { "name": "userId", "type": "string" },
+    { "name": "className", "type": "string", "optional": true }
+  ]
+}
+```
+
+**Returns:** File path, component name, and import path.
+
+#### 6. `setup_i18n`
+
+Set up i18next internationalization for the Next.js app.
+
+```json
+{
+  "locales": ["en", "th", "ja"],
+  "defaultLocale": "en",
+  "namespaces": ["common", "home"]
+}
+```
+
+**What it does:**
+1. Creates locale files in `locales/{locale}/{namespace}.json`
+2. Creates i18n configuration in `lib/i18n/`
+3. Creates middleware for locale routing
+4. Creates LanguageSwitcher component
+
+**Returns:** List of created files and setup instructions.
+
+### Skills Management Tools
+
+#### 7. `list_skills`
+
+List all installed AI coding skills.
+
+```json
+{}
+```
+
+**Returns:** List of internal and external skills with descriptions.
+
+#### 8. `search_skills`
+
+Search for available skills on skills.sh.
+
+```json
+{
+  "query": "react"
+}
+```
+
+**Returns:** Matching skills from skills.sh.
+
+#### 9. `install_skill`
+
+Install a skill from skills.sh.
+
+```json
+{
+  "source": "/vercel/turborepo",
+  "skillName": "turborepo"
+}
+```
+
+**Returns:** Installation status and skill path.
+
+#### 10. `update_skills`
+
+Update all installed skills to their latest versions.
+
+```json
+{}
+```
+
+**Returns:** List of updated skills.
+
+#### 11. `init_skill`
+
+Create a new internal skill file.
+
+```json
+{
+  "name": "api-patterns",
+  "description": "API development patterns for this project"
+}
+```
+
+**Returns:** Created skill file path.
+
+#### 12. `get_skill`
+
+Get the full content of an installed skill.
+
+```json
+{
+  "skillName": "kubb-turbo"
+}
+```
+
+**Returns:** Full markdown content of the skill.
 
 ## Resources
 
-The MCP server also provides these read-only resources:
+The MCP server provides these resources:
 
-### `lazydev://project-info`
+| Resource | Description |
+|----------|-------------|
+| `project://info` | Project structure and available hooks |
 
-Returns project structure and configuration.
+## Setup
 
-### `lazydev://generated-hooks`
-
-Returns list of all generated React Query hooks.
-
-## Using the MCP
-
-### Starting the Server
+### Build the Server
 
 ```bash
-cd packages/lazy-dev-mcp
-pnpm build
-pnpm start
+pnpm --filter @repo/lazy-dev-mcp build
 ```
 
-### MCP Configuration
+### Claude Desktop Configuration
 
-Add to your MCP client config (e.g., Claude Desktop):
+Add to `~/Library/Application Support/Claude/claude_desktop_config.json`:
 
 ```json
 {
   "mcpServers": {
-    "lazy-dev": {
+    "lazy-dev-mcp": {
       "command": "node",
-      "args": ["packages/lazy-dev-mcp/dist/index.js"],
-      "cwd": "/path/to/kubb-turbo"
+      "args": ["/path/to/packages/lazy-dev-mcp/dist/index.js"]
     }
   }
 }
@@ -209,43 +266,36 @@ analyze_payload({ hookName: "useGetCounter" });
    scaffold_page({
      pagePath: "counter-dashboard",
      title: "Counter Dashboard",
-     features: ["useGetCounter", "useIncrementCounter", "useResetCounter"],
+     features: ["useGetCounter", "useIncrementCounter"],
      includeStore: true,
    });
    ```
 
-### Adding a New API Endpoint (Recommended Way)
+### Adding a New API Endpoint
 
-Instead of using `generate_api_hook`, follow the tsoa workflow:
+1. **Generate the hook:**
 
-1. **Add types** in `packages/api/src/types.ts`:
-
-   ```typescript
-   export interface ProductResponse {
-     id: string;
-     name: string;
-     price: number;
-   }
+   ```javascript
+   generate_api_hook({
+     endpoint: "/v1/products",
+     method: "GET",
+     operationId: "getProducts",
+     summary: "List all products",
+     responseSchema: {
+       type: "array",
+       items: {
+         type: "object",
+         properties: {
+           id: { type: "string" },
+           name: { type: "string" },
+           price: { type: "number" }
+         }
+       }
+     }
+   });
    ```
 
-2. **Create controller** in `packages/api/src/controllers/product.controller.ts`:
-
-   ```typescript
-   @Route("v1/products")
-   @Tags("Products")
-   export class ProductController extends Controller {
-     @Get()
-     async getProducts(): Promise<ProductResponse[]> { ... }
-   }
-   ```
-
-3. **Generate code:**
-
-   ```bash
-   pnpm codegen
-   ```
-
-4. **Scaffold UI:**
+2. **Scaffold the UI:**
 
    ```javascript
    scaffold_page({
@@ -255,13 +305,44 @@ Instead of using `generate_api_hook`, follow the tsoa workflow:
    });
    ```
 
+### Managing Skills
+
+```javascript
+// List installed skills
+list_skills({});
+
+// Search for skills
+search_skills({ query: "nextjs" });
+
+// Install a skill
+install_skill({ source: "/vercel/turborepo" });
+
+// Create a new internal skill
+init_skill({
+  name: "my-patterns",
+  description: "Custom patterns for this project"
+});
+
+// Get skill content
+get_skill({ skillName: "kubb-turbo" });
+```
+
+## Testing
+
+Run tests for the MCP server:
+
+```bash
+pnpm --filter @repo/lazy-dev-mcp test           # Run all tests
+pnpm --filter @repo/lazy-dev-mcp test:watch     # Watch mode
+pnpm --filter @repo/lazy-dev-mcp test:coverage  # With coverage
+```
+
 ## Best Practices
 
 1. **Use analyze before scaffold** - understand what's available
-2. **Prefer tsoa controllers** over `generate_api_hook` for new endpoints
-3. **Review generated code** - MCP follows conventions but verify
-4. **Combine tools** - analyze → scaffold page/component
-5. **Check generated files** - ensure they match project patterns
+2. **Review generated code** - MCP follows conventions but verify
+3. **Combine tools** - analyze → scaffold page/component
+4. **Use skills** - `get_skill` to learn project patterns
 
 ## Integration with AI Agents
 
@@ -270,11 +351,17 @@ When an AI agent uses this MCP:
 1. **For understanding code:**
    - Use `analyze_openapi` for endpoint overview
    - Use `analyze_payload` to understand types
+   - Use `get_skill` to learn project conventions
 
 2. **For new features:**
-   - Create controllers/types manually (tsoa workflow)
+   - Use `generate_api_hook` to add endpoints
    - Use `scaffold_page` or `scaffold_component` for UI
 
-3. **For rapid prototyping:**
-   - Use `scaffold_page` to quickly create pages
-   - Use `scaffold_component` for reusable components
+3. **For project patterns:**
+   - Use `list_skills` to see available skills
+   - Use `get_skill` to read specific skill content
+
+4. **For extending capabilities:**
+   - Use `search_skills` to find community skills
+   - Use `install_skill` to add new skills
+   - Use `init_skill` to document new patterns

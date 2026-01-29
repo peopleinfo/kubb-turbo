@@ -19,18 +19,19 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 
 import { analyzeOpenAPI } from "./tools/analyze-openapi.js";
-import { generateApiHook } from "./tools/generate-api-hook.js";
 import { analyzePayload } from "./tools/analyze-payload.js";
-import { scaffoldPage } from "./tools/scaffold-page.js";
-import { scaffoldComponent } from "./tools/scaffold-component.js";
+import { generateApiHook } from "./tools/generate-api-hook.js";
 import {
+  getSkillContent,
+  initSkill,
+  installSkill,
   listSkills,
   searchSkills,
-  installSkill,
   updateSkills,
-  initSkill,
-  getSkillContent,
 } from "./tools/manage-skills.js";
+import { scaffoldComponent } from "./tools/scaffold-component.js";
+import { scaffoldPage } from "./tools/scaffold-page.js";
+import { setupI18n } from "./tools/setup-i18n.js";
 import { getProjectInfo } from "./utils/project-info.js";
 
 // Tool definitions
@@ -59,8 +60,7 @@ const TOOLS = [
       properties: {
         endpoint: {
           type: "string",
-          description:
-            "API endpoint path (e.g., '/v1/users', '/v1/products/{id}')",
+          description: "API endpoint path (e.g., '/v1/users', '/v1/products/{id}')",
         },
         method: {
           type: "string",
@@ -69,8 +69,7 @@ const TOOLS = [
         },
         operationId: {
           type: "string",
-          description:
-            "Unique operation ID in camelCase (e.g., 'getUsers', 'createProduct')",
+          description: "Unique operation ID in camelCase (e.g., 'getUsers', 'createProduct')",
         },
         summary: {
           type: "string",
@@ -97,8 +96,7 @@ const TOOLS = [
       properties: {
         hookName: {
           type: "string",
-          description:
-            "Name of the hook to analyze (e.g., 'useGetCounter', 'useIncrementCounter')",
+          description: "Name of the hook to analyze (e.g., 'useGetCounter', 'useIncrementCounter')",
         },
       },
       required: ["hookName"],
@@ -113,8 +111,7 @@ const TOOLS = [
       properties: {
         pagePath: {
           type: "string",
-          description:
-            "Page path relative to app directory (e.g., 'dashboard', 'users/[id]')",
+          description: "Page path relative to app directory (e.g., 'dashboard', 'users/[id]')",
         },
         title: {
           type: "string",
@@ -136,27 +133,23 @@ const TOOLS = [
   },
   {
     name: "scaffold_component",
-    description:
-      "Create a reusable React component following project conventions.",
+    description: "Create a reusable React component following project conventions.",
     inputSchema: {
       type: "object" as const,
       properties: {
         name: {
           type: "string",
-          description:
-            "Component name in PascalCase (e.g., 'UserCard', 'DataTable')",
+          description: "Component name in PascalCase (e.g., 'UserCard', 'DataTable')",
         },
         type: {
           type: "string",
           enum: ["client", "server"],
-          description:
-            "Component type - 'client' for interactive, 'server' for static",
+          description: "Component type - 'client' for interactive, 'server' for static",
         },
         location: {
           type: "string",
           enum: ["components", "app"],
-          description:
-            "Where to create - 'components' for reusable, 'app' for page-specific",
+          description: "Where to create - 'components' for reusable, 'app' for page-specific",
         },
         hooks: {
           type: "array",
@@ -213,8 +206,7 @@ const TOOLS = [
       properties: {
         source: {
           type: "string",
-          description:
-            "Skill source (e.g., '/kubb-labs/kubb', '/vercel/turborepo')",
+          description: "Skill source (e.g., '/kubb-labs/kubb', '/vercel/turborepo')",
         },
         skillName: {
           type: "string",
@@ -226,8 +218,7 @@ const TOOLS = [
   },
   {
     name: "update_skills",
-    description:
-      "Update all installed skills to their latest versions from skills.sh.",
+    description: "Update all installed skills to their latest versions from skills.sh.",
     inputSchema: {
       type: "object" as const,
       properties: {},
@@ -235,15 +226,13 @@ const TOOLS = [
   },
   {
     name: "init_skill",
-    description:
-      "Create a new internal skill file for project-specific patterns and conventions.",
+    description: "Create a new internal skill file for project-specific patterns and conventions.",
     inputSchema: {
       type: "object" as const,
       properties: {
         name: {
           type: "string",
-          description:
-            "Skill name in kebab-case (e.g., 'api-patterns', 'testing-conventions')",
+          description: "Skill name in kebab-case (e.g., 'api-patterns', 'testing-conventions')",
         },
         description: {
           type: "string",
@@ -266,6 +255,31 @@ const TOOLS = [
         },
       },
       required: ["skillName"],
+    },
+  },
+  {
+    name: "setup_i18n",
+    description:
+      "Set up i18next internationalization for the Next.js app. Creates locale files, middleware, provider, and language switcher component.",
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        locales: {
+          type: "array",
+          items: { type: "string" },
+          description: "List of locale codes (e.g., ['en', 'th', 'ja'])",
+        },
+        defaultLocale: {
+          type: "string",
+          description: "Default locale code (e.g., 'en')",
+        },
+        namespaces: {
+          type: "array",
+          items: { type: "string" },
+          description: "Translation namespaces (default: ['common', 'home'])",
+        },
+      },
+      required: ["locales", "defaultLocale"],
     },
   },
 ];
@@ -296,8 +310,7 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => {
       {
         uri: "lazydev://project-info",
         name: "Project Information",
-        description:
-          "Overview of the kubb-turbo monorepo structure and configuration",
+        description: "Overview of the kubb-turbo monorepo structure and configuration",
         mimeType: "application/json",
       },
       {
@@ -520,9 +533,23 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: "text",
-              text: result.success
-                ? result.content!
-                : JSON.stringify(result, null, 2),
+              text: result.success ? result.content! : JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      }
+
+      case "setup_i18n": {
+        const result = await setupI18n({
+          locales: args?.locales as string[],
+          defaultLocale: args?.defaultLocale as string,
+          namespaces: args?.namespaces as string[] | undefined,
+        });
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(result, null, 2),
             },
           ],
         };

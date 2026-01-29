@@ -117,6 +117,7 @@ These are project-specific skills you edit directly:
 | `frontend-development.md` | React components, Next.js pages           |
 | `codegen.md`              | Kubb workflow, code generation            |
 | `mcp-integration.md`      | MCP automation tools                      |
+| `resolve-docs.md`         | Context7 MCP for documentation lookup     |
 
 ### Community Skills (On-Demand)
 

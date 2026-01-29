@@ -28,8 +28,6 @@ build
 dist
 
 # Generated code (tsoa + kubb)
-packages/api/openapi.yaml
-packages/api/openapi.json
 packages/api/src/generated/
 
 
