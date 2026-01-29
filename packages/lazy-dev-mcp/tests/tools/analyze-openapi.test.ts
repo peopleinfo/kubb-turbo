@@ -2,9 +2,9 @@
  * Tests for analyze-openapi.ts
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { analyzeOpenAPI, getEndpointInfo } from "../../src/tools/analyze-openapi.js";
 import * as fs from "fs/promises";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { analyzeOpenAPI, getEndpointInfo } from "../../src/tools/analyze-openapi.js";
 
 // Mock the dependencies
 vi.mock("fs/promises");
@@ -93,9 +93,7 @@ describe("analyzeOpenAPI", () => {
   it("should extract correct endpoint information", async () => {
     const result = await analyzeOpenAPI("");
 
-    const getCounter = result.endpoints.find(
-      (e) => e.operationId === "getCounter",
-    );
+    const getCounter = result.endpoints.find((e) => e.operationId === "getCounter");
     expect(getCounter).toBeDefined();
     expect(getCounter?.method).toBe("GET");
     expect(getCounter?.path).toBe("/v1/counter");
@@ -106,9 +104,7 @@ describe("analyzeOpenAPI", () => {
   it("should extract mutation hook name correctly", async () => {
     const result = await analyzeOpenAPI("");
 
-    const increment = result.endpoints.find(
-      (e) => e.operationId === "incrementCounter",
-    );
+    const increment = result.endpoints.find((e) => e.operationId === "incrementCounter");
     expect(increment).toBeDefined();
     expect(increment?.method).toBe("POST");
     expect(increment?.generatedHook).toBe("useIncrementCounter");
@@ -130,9 +126,7 @@ describe("analyzeOpenAPI", () => {
     const counterSchema = result.schemas.find((s) => s.name === "Counter");
     expect(counterSchema).toBeDefined();
     expect(counterSchema?.properties.length).toBe(2);
-    expect(
-      counterSchema?.properties.find((p) => p.name === "value")?.required,
-    ).toBe(true);
+    expect(counterSchema?.properties.find((p) => p.name === "value")?.required).toBe(true);
   });
 
   it("should return correct summary", async () => {

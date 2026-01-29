@@ -60,15 +60,12 @@ export async function analyzeOpenAPI(filter: string): Promise<AnalysisResult> {
       continue;
     }
 
-    for (const [method, operation] of Object.entries(
-      pathItem as Record<string, any>,
-    )) {
+    for (const [method, operation] of Object.entries(pathItem as Record<string, any>)) {
       if (["get", "post", "put", "patch", "delete"].includes(method)) {
         const op = operation as any;
 
         // Count methods
-        methodCounts[method.toUpperCase()] =
-          (methodCounts[method.toUpperCase()] || 0) + 1;
+        methodCounts[method.toUpperCase()] = (methodCounts[method.toUpperCase()] || 0) + 1;
 
         // Extract request body schema
         let requestBody: OpenAPIEndpoint["requestBody"] | undefined;
@@ -89,9 +86,7 @@ export async function analyzeOpenAPI(filter: string): Promise<AnalysisResult> {
           const content = res.content?.["application/json"];
           responses.push({
             status,
-            schema: content?.schema
-              ? extractSchemaRef(content.schema)
-              : undefined,
+            schema: content?.schema ? extractSchemaRef(content.schema) : undefined,
           });
         }
 
@@ -154,9 +149,7 @@ export async function analyzeOpenAPI(filter: string): Promise<AnalysisResult> {
   };
 }
 
-export async function getEndpointInfo(
-  operationId: string,
-): Promise<OpenAPIEndpoint | null> {
+export async function getEndpointInfo(operationId: string): Promise<OpenAPIEndpoint | null> {
   const analysis = await analyzeOpenAPI("");
   return analysis.endpoints.find((e) => e.operationId === operationId) || null;
 }

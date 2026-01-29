@@ -2,9 +2,9 @@
  * Tests for analyze-payload.ts
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { analyzePayload } from "../../src/tools/analyze-payload.js";
 import * as fs from "fs/promises";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { analyzePayload } from "../../src/tools/analyze-payload.js";
 
 // Mock the dependencies
 vi.mock("fs/promises");
@@ -116,9 +116,7 @@ describe("analyzePayload", () => {
       return [] as any;
     });
 
-    await expect(analyzePayload("useNonExistent")).rejects.toThrow(
-      /not found/i,
-    );
+    await expect(analyzePayload("useNonExistent")).rejects.toThrow(/not found/i);
   });
 
   it("should generate correct usage example for query", async () => {

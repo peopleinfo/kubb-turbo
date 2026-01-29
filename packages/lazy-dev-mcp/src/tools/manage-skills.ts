@@ -11,25 +11,18 @@
 import { execSync, spawnSync } from "node:child_process";
 import {
   existsSync,
-  readdirSync,
-  statSync,
-  rmSync,
-  renameSync,
-  readFileSync,
-  writeFileSync,
   mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
 } from "node:fs";
-import { join, dirname, basename } from "node:path";
+import { basename, dirname, join } from "node:path";
 
 // Agent-specific folders that skills CLI creates
-const AGENT_FOLDERS = [
-  ".claude",
-  ".cursor",
-  ".agent",
-  ".agents",
-  ".codex",
-  ".opencode",
-];
+const AGENT_FOLDERS = [".claude", ".cursor", ".agent", ".agents", ".codex", ".opencode"];
 
 interface Skill {
   name: string;
@@ -164,9 +157,7 @@ export async function installSkill(
     mkdirSync(skillsDir, { recursive: true });
   }
 
-  console.log(
-    `Installing skill from ${source}${skillName ? ` (${skillName})` : ""}...`,
-  );
+  console.log(`Installing skill from ${source}${skillName ? ` (${skillName})` : ""}...`);
 
   try {
     // Use ctx7 to install
@@ -302,9 +293,7 @@ export async function updateSkills(): Promise<{
     return {
       success: true,
       message:
-        updated.length > 0
-          ? `Updated ${updated.length} skill(s)`
-          : "All skills are up to date",
+        updated.length > 0 ? `Updated ${updated.length} skill(s)` : "All skills are up to date",
       updated,
     };
   } catch (error) {

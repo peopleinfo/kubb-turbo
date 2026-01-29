@@ -1,6 +1,7 @@
 // Generated API hooks and types (client-safe)
-export * from "./gen/hooks";
+
 export * from "./gen/clients";
+export * from "./gen/hooks";
 export * from "./gen/types";
 
 // Server exports are available from '@repo/api/server'

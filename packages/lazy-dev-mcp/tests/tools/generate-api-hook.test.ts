@@ -2,11 +2,11 @@
  * Tests for generate-api-hook.ts
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { generateApiHook } from "../../src/tools/generate-api-hook.js";
-import * as fs from "fs/promises";
 import * as childProcess from "child_process";
+import * as fs from "fs/promises";
 import { promisify } from "util";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { generateApiHook } from "../../src/tools/generate-api-hook.js";
 
 // Mock dependencies
 vi.mock("fs/promises");
@@ -14,9 +14,7 @@ vi.mock("util", async () => {
   const actual = await vi.importActual("util");
   return {
     ...actual,
-    promisify: vi.fn(() =>
-      vi.fn().mockResolvedValue({ stdout: "Codegen success", stderr: "" }),
-    ),
+    promisify: vi.fn(() => vi.fn().mockResolvedValue({ stdout: "Codegen success", stderr: "" })),
   };
 });
 vi.mock("child_process");

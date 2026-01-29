@@ -2,7 +2,7 @@
  * Analyze payload types from generated hooks
  */
 
-import { readFile, readdir } from "fs/promises";
+import { readdir, readFile } from "fs/promises";
 import { join } from "path";
 import { getGeneratedPath } from "../utils/project-info.js";
 
@@ -27,9 +27,7 @@ interface TypeInfo {
   }>;
 }
 
-export async function analyzePayload(
-  hookName: string,
-): Promise<PayloadAnalysis> {
+export async function analyzePayload(hookName: string): Promise<PayloadAnalysis> {
   if (!hookName.startsWith("use")) {
     hookName = `use${hookName}`;
   }
@@ -40,14 +38,10 @@ export async function analyzePayload(
 
   // Find the hook file
   const hookFiles = await readdir(hooksPath);
-  const hookFileName = hookFiles.find(
-    (f) => f.toLowerCase() === `${hookName.toLowerCase()}.ts`,
-  );
+  const hookFileName = hookFiles.find((f) => f.toLowerCase() === `${hookName.toLowerCase()}.ts`);
 
   if (!hookFileName) {
-    throw new Error(
-      `Hook ${hookName} not found. Available hooks: ${hookFiles.join(", ")}`,
-    );
+    throw new Error(`Hook ${hookName} not found. Available hooks: ${hookFiles.join(", ")}`);
   }
 
   // Read hook file
@@ -71,14 +65,8 @@ export async function analyzePayload(
   );
 
   if (responseTypeFile) {
-    const typeContent = await readFile(
-      join(typesPath, responseTypeFile),
-      "utf-8",
-    );
-    responseType = parseTypeDefinition(
-      responseTypeFile.replace(".ts", ""),
-      typeContent,
-    );
+    const typeContent = await readFile(join(typesPath, responseTypeFile), "utf-8");
+    responseType = parseTypeDefinition(responseTypeFile.replace(".ts", ""), typeContent);
   }
 
   // Look for request type (for mutations)
@@ -91,14 +79,8 @@ export async function analyzePayload(
     );
 
     if (requestTypeFile) {
-      const typeContent = await readFile(
-        join(typesPath, requestTypeFile),
-        "utf-8",
-      );
-      requestType = parseTypeDefinition(
-        requestTypeFile.replace(".ts", ""),
-        typeContent,
-      );
+      const typeContent = await readFile(join(typesPath, requestTypeFile), "utf-8");
+      requestType = parseTypeDefinition(requestTypeFile.replace(".ts", ""), typeContent);
     }
   }
 
@@ -107,11 +89,7 @@ export async function analyzePayload(
   const keyName = keyMatch?.[1];
 
   // Generate usage example
-  const usage = generatePayloadUsage(
-    hookName,
-    hookType,
-    requestType !== undefined,
-  );
+  const usage = generatePayloadUsage(hookName, hookType, requestType !== undefined);
 
   return {
     hookName,

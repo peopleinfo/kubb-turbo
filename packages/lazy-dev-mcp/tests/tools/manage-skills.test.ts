@@ -2,17 +2,17 @@
  * Tests for manage-skills.ts
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import * as childProcess from "node:child_process";
+import * as fs from "node:fs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  listSkills,
+  getSkillContent,
+  initSkill,
   installSkill,
+  listSkills,
   searchSkills,
   updateSkills,
-  initSkill,
-  getSkillContent,
 } from "../../src/tools/manage-skills.js";
-import * as fs from "node:fs";
-import * as childProcess from "node:child_process";
 
 // Mock dependencies
 vi.mock("node:fs");
@@ -21,9 +21,7 @@ vi.mock("node:child_process");
 // Mock URL for getProjectRoot
 const mockProjectRoot = "/mock/project";
 vi.mock("node:url", () => ({
-  fileURLToPath: vi.fn(
-    () => `${mockProjectRoot}/packages/lazy-dev-mcp/src/tools/manage-skills.ts`,
-  ),
+  fileURLToPath: vi.fn(() => `${mockProjectRoot}/packages/lazy-dev-mcp/src/tools/manage-skills.ts`),
 }));
 
 describe("listSkills", () => {
@@ -95,10 +93,7 @@ description: A test skill
   });
 
   it("should skip sync-skills.ts file", async () => {
-    vi.mocked(fs.readdirSync).mockReturnValue([
-      "sync-skills.ts",
-      "api-development.md",
-    ] as any);
+    vi.mocked(fs.readdirSync).mockReturnValue(["sync-skills.ts", "api-development.md"] as any);
 
     const result = await listSkills();
 
@@ -237,9 +232,7 @@ vercel/turborepo@turborepo
 describe("updateSkills", () => {
   beforeEach(() => {
     vi.mocked(fs.existsSync).mockReturnValue(false);
-    vi.mocked(childProcess.execSync).mockReturnValue(
-      Buffer.from("All skills up to date"),
-    );
+    vi.mocked(childProcess.execSync).mockReturnValue(Buffer.from("All skills up to date"));
   });
 
   afterEach(() => {
@@ -250,10 +243,7 @@ describe("updateSkills", () => {
     const result = await updateSkills();
 
     expect(result.success).toBe(true);
-    expect(childProcess.execSync).toHaveBeenCalledWith(
-      "npx skills update",
-      expect.any(Object),
-    );
+    expect(childProcess.execSync).toHaveBeenCalledWith("npx skills update", expect.any(Object));
   });
 
   it("should report when skills are up to date", async () => {

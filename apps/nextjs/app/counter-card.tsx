@@ -1,20 +1,19 @@
 "use client";
 
-import { useMemo, useCallback, useEffect } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-
 import {
-  useGetHealth,
-  useGetCounter,
-  useIncrementCounter,
+  getCounterQueryKey,
   useDecrementCounter,
+  useGetCounter,
+  useGetHealth,
+  useIncrementCounter,
   useResetCounter,
   useSetCounter,
-  getCounterQueryKey,
 } from "@repo/api";
+import { useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect, useMemo } from "react";
 
 import { Button } from "@/components/ui/button";
-import { useCounterStore, useCounterConfig } from "@/store/counter";
+import { useCounterConfig, useCounterStore } from "@/store/counter";
 
 export function CounterCard() {
   const queryClient = useQueryClient();
@@ -115,8 +114,7 @@ export function CounterCard() {
   }, [apiEnabled, resetMutation, localReset]);
 
   // Display value (prefer API when connected)
-  const displayCount =
-    apiEnabled && counterQuery.data ? counterQuery.data.count : count;
+  const displayCount = apiEnabled && counterQuery.data ? counterQuery.data.count : count;
 
   // Loading state
   const isLoading =
@@ -137,9 +135,7 @@ export function CounterCard() {
       </div>
 
       <div className="mt-6 flex items-center justify-between">
-        <div
-          className={`text-5xl font-bold tabular-nums ${isLoading ? "opacity-50" : ""}`}
-        >
+        <div className={`text-5xl font-bold tabular-nums ${isLoading ? "opacity-50" : ""}`}>
           {displayCount}
         </div>
         <div className="flex gap-2">
@@ -147,8 +143,7 @@ export function CounterCard() {
             variant="secondary"
             onClick={handleDecrement}
             disabled={
-              isLoading ||
-              (config.minValue !== undefined && displayCount <= config.minValue)
+              isLoading || (config.minValue !== undefined && displayCount <= config.minValue)
             }
           >
             -{config.step}
@@ -156,8 +151,7 @@ export function CounterCard() {
           <Button
             onClick={handleIncrement}
             disabled={
-              isLoading ||
-              (config.maxValue !== undefined && displayCount >= config.maxValue)
+              isLoading || (config.maxValue !== undefined && displayCount >= config.maxValue)
             }
           >
             +{config.step}
@@ -187,22 +181,15 @@ export function CounterCard() {
         <div className="font-medium">API Status</div>
         {!apiEnabled ? (
           <div className="text-zinc-600 text-xs mt-1">
-            Set{" "}
-            <code className="font-mono bg-zinc-200 px-1 rounded">
-              NEXT_PUBLIC_API_BASE_URL
-            </code>{" "}
+            Set <code className="font-mono bg-zinc-200 px-1 rounded">NEXT_PUBLIC_API_BASE_URL</code>{" "}
             to enable.
           </div>
         ) : health.isLoading ? (
           <div className="text-zinc-600">Loading…</div>
         ) : health.isError ? (
-          <div className="text-red-700 text-xs">
-            Health check failed: {String(health.error)}
-          </div>
+          <div className="text-red-700 text-xs">Health check failed: {String(health.error)}</div>
         ) : (
-          <div className="text-green-700 text-xs">
-            ✓ Connected – status: {health.data?.status}
-          </div>
+          <div className="text-green-700 text-xs">✓ Connected – status: {health.data?.status}</div>
         )}
       </div>
     </div>

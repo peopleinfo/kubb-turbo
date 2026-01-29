@@ -2,9 +2,9 @@
  * Tests for scaffold-page.ts
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { scaffoldPage } from "../../src/tools/scaffold-page.js";
 import * as fs from "fs/promises";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { scaffoldPage } from "../../src/tools/scaffold-page.js";
 
 // Mock dependencies
 vi.mock("fs/promises");
@@ -40,14 +40,10 @@ describe("scaffoldPage", () => {
     });
 
     expect(result.success).toBe(true);
-    expect(result.createdFiles).toContain(
-      "/mock/apps/nextjs/app/dashboard/page.tsx",
-    );
+    expect(result.createdFiles).toContain("/mock/apps/nextjs/app/dashboard/page.tsx");
 
     const writeCalls = vi.mocked(fs.writeFile).mock.calls;
-    const pageCall = writeCalls.find((c) =>
-      c[0]?.toString().includes("page.tsx"),
-    );
+    const pageCall = writeCalls.find((c) => c[0]?.toString().includes("page.tsx"));
     expect(pageCall).toBeDefined();
   });
 
@@ -59,9 +55,7 @@ describe("scaffoldPage", () => {
     });
 
     expect(result.createdFiles.length).toBe(2);
-    const componentFile = result.createdFiles.find((f) =>
-      f.includes("-content.tsx"),
-    );
+    const componentFile = result.createdFiles.find((f) => f.includes("-content.tsx"));
     expect(componentFile).toBeDefined();
   });
 
@@ -73,9 +67,7 @@ describe("scaffoldPage", () => {
     });
 
     const writeCalls = vi.mocked(fs.writeFile).mock.calls;
-    const componentCall = writeCalls.find((c) =>
-      c[0]?.toString().includes("-content.tsx"),
-    );
+    const componentCall = writeCalls.find((c) => c[0]?.toString().includes("-content.tsx"));
     const content = componentCall?.[1] as string;
 
     expect(content).toContain("import {");
@@ -91,9 +83,7 @@ describe("scaffoldPage", () => {
     });
 
     const writeCalls = vi.mocked(fs.writeFile).mock.calls;
-    const componentCall = writeCalls.find((c) =>
-      c[0]?.toString().includes("-content.tsx"),
-    );
+    const componentCall = writeCalls.find((c) => c[0]?.toString().includes("-content.tsx"));
     const content = componentCall?.[1] as string;
 
     expect(content).toContain("useCounterStore");
@@ -106,9 +96,7 @@ describe("scaffoldPage", () => {
     });
 
     const writeCalls = vi.mocked(fs.writeFile).mock.calls;
-    const pageCall = writeCalls.find((c) =>
-      c[0]?.toString().includes("page.tsx"),
-    );
+    const pageCall = writeCalls.find((c) => c[0]?.toString().includes("page.tsx"));
     const content = pageCall?.[1] as string;
 
     expect(content).toContain("UserProfileContent");
@@ -121,10 +109,9 @@ describe("scaffoldPage", () => {
       title: "Account Settings",
     });
 
-    expect(fs.mkdir).toHaveBeenCalledWith(
-      "/mock/apps/nextjs/app/settings/account",
-      { recursive: true },
-    );
+    expect(fs.mkdir).toHaveBeenCalledWith("/mock/apps/nextjs/app/settings/account", {
+      recursive: true,
+    });
     expect(result.pagePath).toBe("/app/settings/account");
   });
 
@@ -149,9 +136,7 @@ describe("scaffoldPage", () => {
     });
 
     const writeCalls = vi.mocked(fs.writeFile).mock.calls;
-    const componentCall = writeCalls.find((c) =>
-      c[0]?.toString().includes("-content.tsx"),
-    );
+    const componentCall = writeCalls.find((c) => c[0]?.toString().includes("-content.tsx"));
     const content = componentCall?.[1] as string;
 
     expect(content).toContain("isLoading");
@@ -166,9 +151,7 @@ describe("scaffoldPage", () => {
     });
 
     const writeCalls = vi.mocked(fs.writeFile).mock.calls;
-    const componentCall = writeCalls.find((c) =>
-      c[0]?.toString().includes("-content.tsx"),
-    );
+    const componentCall = writeCalls.find((c) => c[0]?.toString().includes("-content.tsx"));
     const content = componentCall?.[1] as string;
 
     expect(content).toContain("Button");

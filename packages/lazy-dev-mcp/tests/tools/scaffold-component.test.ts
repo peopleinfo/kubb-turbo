@@ -2,9 +2,9 @@
  * Tests for scaffold-component.ts
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { scaffoldComponent } from "../../src/tools/scaffold-component.js";
 import * as fs from "fs/promises";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { scaffoldComponent } from "../../src/tools/scaffold-component.js";
 
 // Mock dependencies
 vi.mock("fs/promises");

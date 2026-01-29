@@ -5,9 +5,7 @@ import { z } from "zod";
 export const env = createEnv({
   server: {
     CORS_ORIGIN: z.string().url(),
-    NODE_ENV: z
-      .enum(["development", "production", "test"])
-      .default("development"),
+    NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
   },
   runtimeEnv: process.env,
   emptyStringAsUndefined: true,

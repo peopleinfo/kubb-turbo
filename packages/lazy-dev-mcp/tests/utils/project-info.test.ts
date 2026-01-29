@@ -2,15 +2,15 @@
  * Tests for project-info.ts
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import * as fs from "fs/promises";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  getApiPackagePath,
+  getGeneratedPath,
+  getOpenAPIPath,
   getProjectInfo,
   getWebAppPath,
-  getApiPackagePath,
-  getOpenAPIPath,
-  getGeneratedPath,
 } from "../../src/utils/project-info.js";
-import * as fs from "fs/promises";
 
 // Mock dependencies
 vi.mock("fs/promises");

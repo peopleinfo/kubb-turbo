@@ -3,8 +3,8 @@
  * Uses tsoa-generated routes
  */
 
-import express, { type Request, type Response, type NextFunction } from "express";
 import cors from "cors";
+import express, { type NextFunction, type Request, type Response } from "express";
 import swaggerUi from "swagger-ui-express";
 import { RegisterRoutes } from "./generated/routes";
 

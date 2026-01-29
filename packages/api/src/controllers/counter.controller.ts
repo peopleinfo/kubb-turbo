@@ -3,13 +3,13 @@
  * TypeScript decorators + types = auto-generated OpenAPI
  */
 
-import { Body, Controller, Get, Post, Put, Route, Tags } from "tsoa";
 import Conf from "conf";
+import { Body, Controller, Get, Post, Put, Route, Tags } from "tsoa";
 import type {
-  CounterResponse,
   CounterConfig,
   CounterDeltaRequest,
   CounterResetRequest,
+  CounterResponse,
   CounterSetRequest,
 } from "../types";
 
@@ -68,9 +68,7 @@ export class CounterController extends Controller {
    * @summary Increment counter
    */
   @Post("increment")
-  public async incrementCounter(
-    @Body() body?: CounterDeltaRequest,
-  ): Promise<CounterResponse> {
+  public async incrementCounter(@Body() body?: CounterDeltaRequest): Promise<CounterResponse> {
     const config = store.get("config");
     const amount = body?.amount ?? config.step;
     const current = store.get("counter");
@@ -82,9 +80,7 @@ export class CounterController extends Controller {
    * @summary Decrement counter
    */
   @Post("decrement")
-  public async decrementCounter(
-    @Body() body?: CounterDeltaRequest,
-  ): Promise<CounterResponse> {
+  public async decrementCounter(@Body() body?: CounterDeltaRequest): Promise<CounterResponse> {
     const config = store.get("config");
     const amount = body?.amount ?? config.step;
     const current = store.get("counter");
@@ -96,9 +92,7 @@ export class CounterController extends Controller {
    * @summary Reset counter
    */
   @Post("reset")
-  public async resetCounter(
-    @Body() body?: CounterResetRequest,
-  ): Promise<CounterResponse> {
+  public async resetCounter(@Body() body?: CounterResetRequest): Promise<CounterResponse> {
     const initialValue = body?.initialValue ?? 0;
     return updateCounter(initialValue);
   }
@@ -108,9 +102,7 @@ export class CounterController extends Controller {
    * @summary Set counter
    */
   @Post("set")
-  public async setCounter(
-    @Body() body: CounterSetRequest,
-  ): Promise<CounterResponse> {
+  public async setCounter(@Body() body: CounterSetRequest): Promise<CounterResponse> {
     return updateCounter(body.value);
   }
 
@@ -128,9 +120,7 @@ export class CounterController extends Controller {
    * @summary Update config
    */
   @Put("config")
-  public async updateConfig(
-    @Body() body: Partial<CounterConfig>,
-  ): Promise<CounterConfig> {
+  public async updateConfig(@Body() body: Partial<CounterConfig>): Promise<CounterConfig> {
     const currentConfig = store.get("config");
     const newConfig: CounterConfig = {
       ...currentConfig,
