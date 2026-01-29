@@ -3,24 +3,20 @@
  * Do not edit manually.
  */
 
-/**
- * @description Counter configuration options
- */
 export type CounterConfig = {
   /**
-   * @description Minimum allowed counter value
-   * @type integer | undefined
+   * @description Minimum allowed value
+   * @type number | undefined, double
    */
   minValue?: number;
   /**
-   * @description Maximum allowed counter value
-   * @type integer | undefined
+   * @description Maximum allowed value
+   * @type number | undefined, double
    */
   maxValue?: number;
   /**
-   * @description Default step size for increment/decrement
-   * @default 1
-   * @type integer | undefined
+   * @description Default step for increment/decrement
+   * @type number, double
    */
-  step?: number;
+  step: number;
 };

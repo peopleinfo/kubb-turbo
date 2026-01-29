@@ -6,7 +6,7 @@
 import type { CounterResponse } from "./CounterResponse.ts";
 
 /**
- * @description Current counter state
+ * @description Ok
  */
 export type GetCounter200 = CounterResponse;
 

@@ -1,135 +1,147 @@
-# Turborepo starter
+# Starter Counter Turbo
 
-This Turborepo starter is maintained by the Turborepo core team.
+A production-ready **pnpm + Turborepo** monorepo with **end-to-end code generation**.
 
-## Using this example
+## The Magic ✨
 
-Run the following command:
-
-```sh
-npx create-turbo@latest
+```text
+TypeScript Controllers → OpenAPI → React Query Hooks
+        (you edit)      (generated)    (generated)
 ```
 
-## What's inside?
+**One command generates everything:** `pnpm codegen`
 
-This Turborepo includes the following packages/apps:
+## Features
 
-### Apps and Packages
+- 🔄 **End-to-end codegen** - TypeScript → OpenAPI → hooks
+- ⚡ **tsoa** - TypeScript decorators generate OpenAPI
+- 🚀 **Kubb** - OpenAPI generates React Query hooks
+- 🎨 **Next.js frontend** - App Router with generated hooks
+- 🤖 **AI agent ready** - Universal skills support
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+## Quick Start
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+```bash
+# Install dependencies
+pnpm install
 
-### Utilities
+# Generate all code
+pnpm codegen
 
-This Turborepo has some additional tools already setup for you:
+# Start API server (Terminal 1)
+pnpm api
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+# Start web app (Terminal 2)
+pnpm web
 
-### Build
-
-To build all apps and packages, run the following command:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+# Open http://localhost:3000
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+## Project Structure
 
 ```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo build --filter=docs
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+├── apps/
+│   ├── web/                    # Next.js frontend
+│   └── docs/                   # Documentation site
+├── packages/
+│   ├── api/
+│   │   ├── src/
+│   │   │   ├── controllers/    # tsoa controllers (YOU EDIT)
+│   │   │   ├── types.ts        # TypeScript types (YOU EDIT)
+│   │   │   ├── app.ts          # Express app
+│   │   │   ├── generated/      # tsoa routes (generated)
+│   │   │   └── gen/            # Kubb hooks (generated)
+│   │   └── openapi.yaml        # Generated from controllers
+│   ├── lazy-dev-mcp/           # MCP server for dev automation
+│   └── ui/                     # Shared UI components
+├── .skills/                    # Project skills for AI agents
+├── AGENTS.md                   # AI agent context
+└── SKILL.md                    # Project skill definition
 ```
 
-### Develop
+## Commands
 
-To develop all apps and packages, run the following command:
+| Command        | Description                  |
+| -------------- | ---------------------------- |
+| `pnpm dev`     | Run all apps in dev mode     |
+| `pnpm web`     | Run web app only             |
+| `pnpm api`     | Run API server only          |
+| `pnpm codegen` | **Generate OpenAPI + hooks** |
+| `pnpm build`   | Build all packages           |
+| `pnpm lint`    | Lint with Biome              |
+| `pnpm format`  | Format with Biome            |
+| `pnpm check`   | Lint + format check          |
 
-```
-cd my-turborepo
+## Development Workflow
 
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev
+### Adding an API Endpoint
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
-```
+1. **Edit controller** - Add method to `packages/api/src/controllers/`
+2. **Run codegen** - `pnpm codegen`
+3. **Use hook** - `import { useNewEndpoint } from '@repo/api'`
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+### Example
 
-```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo dev --filter=web
+```typescript
+// 1. Add to controller
+@Post("double")
+public async doubleCounter(): Promise<CounterResponse> {
+  const current = store.get("counter");
+  return updateCounter(current.count * 2);
+}
 
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+// 2. Run: pnpm codegen
 
-### Remote Caching
+// 3. Use in component
+import { useDoubleCounter } from "@repo/api";
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-```
-cd my-turborepo
-
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo login
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
+function MyComponent() {
+  const { mutate: doubleIt } = useDoubleCounter();
+  return <button onClick={() => doubleIt({})}>Double</button>;
+}
 ```
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+## Environment Setup
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+Create `apps/web/.env.local`:
 
-```
-# With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended)
-turbo link
-
-# Without [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation), use your package manager
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
+```env
+NEXT_PUBLIC_API_BASE_URL=http://localhost:3001
 ```
 
-## Useful Links
+## AI Agent Setup
 
-Learn more about the power of Turborepo:
+This project supports AI coding assistants. See `AGENTS.md` for context.
 
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+```bash
+# Install Context7 for documentation lookup
+npx skills add upstash/context7@documentation-lookup -y
+```
+
+## Packages
+
+| Package            | Export                | Description         |
+| ------------------ | --------------------- | ------------------- |
+| `@repo/api`        | `useGetCounter`, etc. | Generated API hooks |
+| `@repo/api/server` | `app`                 | Express app         |
+| `@repo/ui`         | `Button`, etc.        | UI components       |
+
+## Tech Stack
+
+- **Runtime**: Node.js 18+
+- **Package Manager**: pnpm
+- **Monorepo**: Turborepo
+- **Frontend**: Next.js 16, React 19
+- **API**: Express.js 5
+
+**Code Generation:**
+
+- **tsoa**: TypeScript → OpenAPI
+- **Kubb**: OpenAPI → React Query hooks
+
+## Links
+
+- [tsoa](https://tsoa-community.github.io/docs/) - TypeScript → OpenAPI
+- [Kubb](https://kubb.dev) - OpenAPI code generation
+- [TanStack Query](https://tanstack.com/query) - React Query
+- [skills.sh](https://skills.sh) - Universal agent skills

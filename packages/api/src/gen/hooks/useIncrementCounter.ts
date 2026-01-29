@@ -47,7 +47,8 @@ export function incrementCounterMutationOptions<TContext = unknown>(
 }
 
 /**
- * @summary Increment the counter by a specified amount
+ * @description Increment the counter by a specified amount
+ * @summary Increment counter
  * {@link /v1/counter/increment}
  */
 export function useIncrementCounter<TContext>(

@@ -19,7 +19,8 @@ function getSetCounterUrl() {
 }
 
 /**
- * @summary Set the counter to a specific value
+ * @description Set counter to specific value
+ * @summary Set counter
  * {@link /v1/counter/set}
  */
 export async function setCounter(

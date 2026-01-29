@@ -16,7 +16,8 @@ function getGetCounterUrl() {
 }
 
 /**
- * @summary Get the current counter value
+ * @description Get the current counter value
+ * @summary Get counter
  * {@link /v1/counter}
  */
 export async function getCounter(

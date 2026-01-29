@@ -27,6 +27,11 @@ out/
 build
 dist
 
+# Generated code (tsoa + kubb)
+packages/api/openapi.yaml
+packages/api/openapi.json
+packages/api/src/generated/
+
 
 # Debug
 npm-debug.log*
@@ -36,3 +41,20 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# Agent skills (npx skills CLI generated)
+.agent
+.agents
+skills.lock
+
+# AI IDE/Agent directories
+.trae
+.cursor
+.claude
+.codex
+.gemini
+.copilot
+.windsurf
+.amp
+.github/skills
+.qwen

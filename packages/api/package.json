@@ -5,14 +5,24 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./server": "./src/app.ts",
     "./gen/*": "./src/gen/*"
   },
   "scripts": {
-    "codegen": "kubb"
+    "tsoa:spec": "tsoa spec",
+    "tsoa:routes": "tsoa routes",
+    "tsoa": "tsoa spec && tsoa routes",
+    "codegen": "pnpm tsoa && kubb",
+    "server": "tsx src/app.ts",
+    "server:watch": "tsx watch src/app.ts",
+    "dev": "concurrently \"pnpm tsoa --watch\" \"pnpm server:watch\""
   },
   "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "concurrently": "^9.2.1",
+    "tsx": "^4.19.0",
     "typescript": "5.9.2"
   },
   "peerDependencies": {
@@ -20,7 +30,13 @@
     "react": "^19.0.0"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.0.0",
+    "@types/swagger-ui-express": "^4.1.8",
     "axios": "^1.7.9",
-    "@tanstack/react-query": "^5.0.0"
+    "conf": "^15.0.2",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
+    "swagger-ui-express": "^5.0.1",
+    "tsoa": "7.0.0-alpha.0"
   }
 }

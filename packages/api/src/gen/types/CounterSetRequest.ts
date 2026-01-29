@@ -5,8 +5,8 @@
 
 export type CounterSetRequest = {
   /**
-   * @description The value to set the counter to
-   * @type integer
+   * @description Value to set
+   * @type number, double
    */
   value: number;
 };

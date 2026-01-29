@@ -47,7 +47,8 @@ export function resetCounterMutationOptions<TContext = unknown>(
 }
 
 /**
- * @summary Reset the counter to initial value
+ * @description Reset counter to initial value
+ * @summary Reset counter
  * {@link /v1/counter/reset}
  */
 export function useResetCounter<TContext>(

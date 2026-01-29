@@ -41,7 +41,8 @@ export function getCounterQueryOptions(
 }
 
 /**
- * @summary Get the current counter value
+ * @description Get the current counter value
+ * @summary Get counter
  * {@link /v1/counter}
  */
 export function useGetCounter<

@@ -19,7 +19,8 @@ function getDecrementCounterUrl() {
 }
 
 /**
- * @summary Decrement the counter by a specified amount
+ * @description Decrement the counter by a specified amount
+ * @summary Decrement counter
  * {@link /v1/counter/decrement}
  */
 export async function decrementCounter(

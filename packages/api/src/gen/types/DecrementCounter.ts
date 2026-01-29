@@ -7,7 +7,7 @@ import type { CounterDeltaRequest } from "./CounterDeltaRequest.ts";
 import type { CounterResponse } from "./CounterResponse.ts";
 
 /**
- * @description Updated counter state
+ * @description Ok
  */
 export type DecrementCounter200 = CounterResponse;
 

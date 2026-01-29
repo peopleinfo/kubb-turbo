@@ -3,15 +3,18 @@
  * Do not edit manually.
  */
 
+/**
+ * @description Counter Types\nThese TypeScript types are the source of truth for OpenAPI generation
+ */
 export type CounterResponse = {
   /**
-   * @description The current counter value
-   * @type integer
+   * @description Current counter value
+   * @type number, double
    */
   count: number;
   /**
-   * @description Timestamp of last update
-   * @type string, date-time
+   * @description ISO timestamp of last update
+   * @type string
    */
   updatedAt: string;
 };

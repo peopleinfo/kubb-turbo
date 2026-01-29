@@ -5,9 +5,8 @@
 
 export type CounterResetRequest = {
   /**
-   * @description Value to reset the counter to (default 0)
-   * @default 0
-   * @type integer | undefined
+   * @description Value to reset to (default: 0)
+   * @type number | undefined, double
    */
   initialValue?: number;
 };

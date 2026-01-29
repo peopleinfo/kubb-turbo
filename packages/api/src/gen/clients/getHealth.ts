@@ -16,6 +16,7 @@ function getGetHealthUrl() {
 }
 
 /**
+ * @description Health check endpoint
  * @summary Health check
  * {@link /v1/health}
  */

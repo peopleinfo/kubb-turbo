@@ -5,10 +5,8 @@
 
 export type CounterDeltaRequest = {
   /**
-   * @description Amount to increment/decrement by (default 1)
-   * @minLength 1
-   * @default 1
-   * @type integer | undefined
+   * @description Amount to change (default: step from config)
+   * @type number | undefined, double
    */
   amount?: number;
 };

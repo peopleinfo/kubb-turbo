@@ -43,6 +43,7 @@ export function getHealthSuspenseQueryOptions(
 }
 
 /**
+ * @description Health check endpoint
  * @summary Health check
  * {@link /v1/health}
  */

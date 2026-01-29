@@ -10,6 +10,11 @@ export type {
   DecrementCounterMutation,
 } from "./DecrementCounter.ts";
 export type {
+  GetConfig200,
+  GetConfigQueryResponse,
+  GetConfigQuery,
+} from "./GetConfig.ts";
+export type {
   GetCounter200,
   GetCounterQueryResponse,
   GetCounterQuery,
@@ -20,11 +25,16 @@ export type {
   GetHealthQuery,
 } from "./GetHealth.ts";
 export type {
+  HealthResponseStatusEnumKey,
+  HealthResponse,
+} from "./HealthResponse.ts";
+export type {
   IncrementCounter200,
   IncrementCounterMutationRequest,
   IncrementCounterMutationResponse,
   IncrementCounterMutation,
 } from "./IncrementCounter.ts";
+export type { PartialCounterConfig } from "./PartialCounterConfig.ts";
 export type {
   ResetCounter200,
   ResetCounterMutationRequest,
@@ -37,3 +47,10 @@ export type {
   SetCounterMutationResponse,
   SetCounterMutation,
 } from "./SetCounter.ts";
+export type {
+  UpdateConfig200,
+  UpdateConfigMutationRequest,
+  UpdateConfigMutationResponse,
+  UpdateConfigMutation,
+} from "./UpdateConfig.ts";
+export { healthResponseStatusEnum } from "./HealthResponse.ts";

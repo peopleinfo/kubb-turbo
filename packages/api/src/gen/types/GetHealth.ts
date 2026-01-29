@@ -3,15 +3,12 @@
  * Do not edit manually.
  */
 
+import type { HealthResponse } from "./HealthResponse.ts";
+
 /**
- * @description OK
+ * @description Ok
  */
-export type GetHealth200 = {
-  /**
-   * @type string
-   */
-  status: string;
-};
+export type GetHealth200 = HealthResponse;
 
 export type GetHealthQueryResponse = GetHealth200;
 

@@ -47,7 +47,8 @@ export function decrementCounterMutationOptions<TContext = unknown>(
 }
 
 /**
- * @summary Decrement the counter by a specified amount
+ * @description Decrement the counter by a specified amount
+ * @summary Decrement counter
  * {@link /v1/counter/decrement}
  */
 export function useDecrementCounter<TContext>(

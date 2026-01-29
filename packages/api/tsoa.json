@@ -1,0 +1,20 @@
+{
+  "entryFile": "src/app.ts",
+  "noImplicitAdditionalProperties": "throw-on-extras",
+  "controllerPathGlobs": ["src/controllers/**/*.ts"],
+  "spec": {
+    "outputDirectory": ".",
+    "specVersion": 3,
+    "specFileBaseName": "openapi",
+    "yaml": true,
+    "schemes": ["https"],
+    "host": "localhost:3001",
+    "basePath": "/",
+    "securityDefinitions": {}
+  },
+  "routes": {
+    "routesDir": "src/generated",
+    "basePath": "/",
+    "middleware": "express"
+  }
+}

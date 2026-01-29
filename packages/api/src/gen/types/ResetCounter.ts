@@ -7,7 +7,7 @@ import type { CounterResetRequest } from "./CounterResetRequest.ts";
 import type { CounterResponse } from "./CounterResponse.ts";
 
 /**
- * @description Reset counter state
+ * @description Ok
  */
 export type ResetCounter200 = CounterResponse;
 
