@@ -3,24 +3,23 @@
  * lazy-dev-mcp - MCP Server for Intelligent Development Automation
  *
  * This MCP server provides tools for:
- * - Generating API hooks from endpoint specifications
- * - Analyzing TypeScript payloads from generated code
- * - Scaffolding pages and components with API integration
- * - Understanding the OpenAPI specification
+ * - Analyzing OpenAPI specifications and TypeScript payloads
+ * - Scanning and managing i18n translations
+ * - Managing AI coding skills
  */
 
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
   CallToolRequestSchema,
-  ListToolsRequestSchema,
   ListResourcesRequestSchema,
+  ListToolsRequestSchema,
   ReadResourceRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
 
 import { analyzeOpenAPI } from "./tools/analyze-openapi.js";
 import { analyzePayload } from "./tools/analyze-payload.js";
-import { generateApiHook } from "./tools/generate-api-hook.js";
+import { addMissingKeys, scanI18n, translateMissing } from "./tools/i18n-tools.js";
 import {
   getSkillContent,
   initSkill,
@@ -29,9 +28,6 @@ import {
   searchSkills,
   updateSkills,
 } from "./tools/manage-skills.js";
-import { scaffoldComponent } from "./tools/scaffold-component.js";
-import { scaffoldPage } from "./tools/scaffold-page.js";
-import { setupI18n } from "./tools/setup-i18n.js";
 import { getProjectInfo } from "./utils/project-info.js";
 
 // Tool definitions
@@ -52,42 +48,6 @@ const TOOLS = [
     },
   },
   {
-    name: "generate_api_hook",
-    description:
-      "Generate or update an API endpoint in the OpenAPI spec and regenerate hooks. This updates openapi.yaml and runs pnpm codegen.",
-    inputSchema: {
-      type: "object" as const,
-      properties: {
-        endpoint: {
-          type: "string",
-          description: "API endpoint path (e.g., '/v1/users', '/v1/products/{id}')",
-        },
-        method: {
-          type: "string",
-          enum: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-          description: "HTTP method",
-        },
-        operationId: {
-          type: "string",
-          description: "Unique operation ID in camelCase (e.g., 'getUsers', 'createProduct')",
-        },
-        summary: {
-          type: "string",
-          description: "Brief description of the endpoint",
-        },
-        requestSchema: {
-          type: "object",
-          description: "Request body schema (for POST/PUT/PATCH)",
-        },
-        responseSchema: {
-          type: "object",
-          description: "Response schema definition",
-        },
-      },
-      required: ["endpoint", "method", "operationId", "summary"],
-    },
-  },
-  {
     name: "analyze_payload",
     description:
       "Analyze TypeScript types for a generated hook. Returns request/response type definitions.",
@@ -100,76 +60,6 @@ const TOOLS = [
         },
       },
       required: ["hookName"],
-    },
-  },
-  {
-    name: "scaffold_page",
-    description:
-      "Create a new Next.js page with API integration, loading states, and error handling.",
-    inputSchema: {
-      type: "object" as const,
-      properties: {
-        pagePath: {
-          type: "string",
-          description: "Page path relative to app directory (e.g., 'dashboard', 'users/[id]')",
-        },
-        title: {
-          type: "string",
-          description: "Page title for the heading",
-        },
-        features: {
-          type: "array",
-          items: { type: "string" },
-          description:
-            "List of hooks to integrate (e.g., ['useGetCounter', 'useIncrementCounter'])",
-        },
-        includeStore: {
-          type: "boolean",
-          description: "Whether to include Zustand store integration",
-        },
-      },
-      required: ["pagePath", "title"],
-    },
-  },
-  {
-    name: "scaffold_component",
-    description: "Create a reusable React component following project conventions.",
-    inputSchema: {
-      type: "object" as const,
-      properties: {
-        name: {
-          type: "string",
-          description: "Component name in PascalCase (e.g., 'UserCard', 'DataTable')",
-        },
-        type: {
-          type: "string",
-          enum: ["client", "server"],
-          description: "Component type - 'client' for interactive, 'server' for static",
-        },
-        location: {
-          type: "string",
-          enum: ["components", "app"],
-          description: "Where to create - 'components' for reusable, 'app' for page-specific",
-        },
-        hooks: {
-          type: "array",
-          items: { type: "string" },
-          description: "API hooks to integrate",
-        },
-        props: {
-          type: "array",
-          items: {
-            type: "object",
-            properties: {
-              name: { type: "string" },
-              type: { type: "string" },
-              optional: { type: "boolean" },
-            },
-          },
-          description: "Component props definition",
-        },
-      },
-      required: ["name", "type"],
     },
   },
   // Skills Management Tools
@@ -258,28 +148,79 @@ const TOOLS = [
     },
   },
   {
-    name: "setup_i18n",
+    name: "scan_i18n",
     description:
-      "Set up i18next internationalization for the Next.js app. Creates locale files, middleware, provider, and language switcher component.",
+      "Scan an app to find all translation keys used in code and compare with locale files. Returns missing keys (used but not defined) and unused keys (defined but not used).",
     inputSchema: {
       type: "object" as const,
       properties: {
-        locales: {
-          type: "array",
-          items: { type: "string" },
-          description: "List of locale codes (e.g., ['en', 'th', 'ja'])",
-        },
-        defaultLocale: {
+        app: {
           type: "string",
-          description: "Default locale code (e.g., 'en')",
+          description: "Specific app to scan (e.g., 'nextjs', 'docs'). Defaults to 'nextjs'.",
         },
-        namespaces: {
-          type: "array",
-          items: { type: "string" },
-          description: "Translation namespaces (default: ['common', 'home'])",
+        namespace: {
+          type: "string",
+          description: "Optional namespace to filter results (e.g., 'common', 'home').",
+        },
+        includeLocations: {
+          type: "boolean",
+          description: "Include file locations for each used key (default: true).",
         },
       },
-      required: ["locales", "defaultLocale"],
+    },
+  },
+  {
+    name: "translate_missing",
+    description:
+      "Automatically translate missing keys from source locale to target locales. Uses built-in translations for common words.",
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        app: {
+          type: "string",
+          description: "App to translate for (default: 'nextjs').",
+        },
+        sourceLocale: {
+          type: "string",
+          description: "Source locale to translate from (default: 'en').",
+        },
+        targetLocales: {
+          type: "array",
+          items: { type: "string" },
+          description: "Target locales. If not provided, translates to all configured locales.",
+        },
+        namespace: {
+          type: "string",
+          description: "Only translate specific namespace.",
+        },
+        keys: {
+          type: "array",
+          items: { type: "string" },
+          description: "Only translate specific keys.",
+        },
+        dryRun: {
+          type: "boolean",
+          description: "Preview translations without making changes (default: false).",
+        },
+      },
+    },
+  },
+  {
+    name: "add_missing_keys",
+    description:
+      "Add missing translation keys to all locale files with placeholder values. Use after scan_i18n to fix missing translations.",
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        app: {
+          type: "string",
+          description: "App to add keys for (default: 'nextjs').",
+        },
+        namespace: {
+          type: "string",
+          description: "Only add keys for specific namespace.",
+        },
+      },
     },
   },
 ];
@@ -393,64 +334,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         };
       }
 
-      case "generate_api_hook": {
-        const result = await generateApiHook({
-          endpoint: args?.endpoint as string,
-          method: args?.method as string,
-          operationId: args?.operationId as string,
-          summary: args?.summary as string,
-          requestSchema: args?.requestSchema as object | undefined,
-          responseSchema: args?.responseSchema as object | undefined,
-        });
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(result, null, 2),
-            },
-          ],
-        };
-      }
-
       case "analyze_payload": {
         const result = await analyzePayload(args?.hookName as string);
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(result, null, 2),
-            },
-          ],
-        };
-      }
-
-      case "scaffold_page": {
-        const result = await scaffoldPage({
-          pagePath: args?.pagePath as string,
-          title: args?.title as string,
-          features: args?.features as string[] | undefined,
-          includeStore: args?.includeStore as boolean | undefined,
-        });
-        return {
-          content: [
-            {
-              type: "text",
-              text: JSON.stringify(result, null, 2),
-            },
-          ],
-        };
-      }
-
-      case "scaffold_component": {
-        const result = await scaffoldComponent({
-          name: args?.name as string,
-          type: args?.type as "client" | "server",
-          location: (args?.location as "components" | "app") || "components",
-          hooks: args?.hooks as string[] | undefined,
-          props: args?.props as
-            | Array<{ name: string; type: string; optional?: boolean }>
-            | undefined,
-        });
         return {
           content: [
             {
@@ -533,17 +418,51 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           content: [
             {
               type: "text",
-              text: result.success ? result.content! : JSON.stringify(result, null, 2),
+              text: result.success ? (result.content ?? "") : JSON.stringify(result, null, 2),
             },
           ],
         };
       }
 
-      case "setup_i18n": {
-        const result = await setupI18n({
-          locales: args?.locales as string[],
-          defaultLocale: args?.defaultLocale as string,
-          namespaces: args?.namespaces as string[] | undefined,
+      case "scan_i18n": {
+        const result = await scanI18n({
+          app: args?.app as string | undefined,
+          namespace: args?.namespace as string | undefined,
+          includeLocations: args?.includeLocations as boolean | undefined,
+        });
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      }
+
+      case "translate_missing": {
+        const result = await translateMissing({
+          app: args?.app as string | undefined,
+          sourceLocale: args?.sourceLocale as string | undefined,
+          targetLocales: args?.targetLocales as string[] | undefined,
+          namespace: args?.namespace as string | undefined,
+          keys: args?.keys as string[] | undefined,
+          dryRun: args?.dryRun as boolean | undefined,
+        });
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      }
+
+      case "add_missing_keys": {
+        const result = await addMissingKeys({
+          app: args?.app as string | undefined,
+          namespace: args?.namespace as string | undefined,
         });
         return {
           content: [

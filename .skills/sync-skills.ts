@@ -3,18 +3,31 @@
  * Skill Sync Utility
  *
  * Usage:
- *   pnpm tsx .skills/scripts/sync-skills.ts [command]
+ *   pnpm tsx .skills/sync-skills.ts [command]
  *
  * Commands:
- *   list     - List all installed skills
- *   check    - Check for available updates
- *   update   - Update all skills from their sources
- *   add      - Add a new skill (interactive)
+ *   list       - List all installed skills
+ *   check      - Check for available updates
+ *   update     - Update all skills from their sources
+ *   add        - Add a new skill (interactive)
+ *   sync2agent - Sync skills to agent-specific folders via symlinks
  */
 
 import { execSync, spawnSync } from "node:child_process";
-import { existsSync, readdirSync, statSync, rmSync, renameSync } from "node:fs";
-import { join, dirname } from "node:path";
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readlinkSync,
+  renameSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  unlinkSync,
+} from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -25,10 +38,12 @@ const PROJECT_ROOT = join(SKILLS_DIR, "..");
 const AGENT_FOLDERS = [
   ".claude",
   ".cursor",
-  ".agent",
-  ".agents",
+  ".agent", // Antigravity, generic agents
+  ".gemini",
+  ".trae",
   ".codex",
   ".opencode",
+  ".copilot",
 ];
 
 interface Skill {
@@ -43,7 +58,8 @@ function getInstalledSkills(): Skill[] {
 
   const entries = readdirSync(SKILLS_DIR);
   for (const entry of entries) {
-    if (entry === "scripts") continue;
+    // Skip non-skill files/folders
+    if (entry === "scripts" || entry.startsWith("sync-")) continue;
 
     const fullPath = join(SKILLS_DIR, entry);
     const stat = statSync(fullPath);
@@ -181,12 +197,216 @@ function updateAll(): void {
   }
 }
 
+/**
+ * Prompt user to select an agent interactively
+ */
+async function promptAgentSelection(): Promise<string | null> {
+  const rl = createInterface({
+    input: process.stdin,
+    output: process.stdout,
+  });
+
+  return new Promise((resolve) => {
+    console.log(`\n🔗 Skill Sync - Choose your IDE/CLI\n`);
+    console.log(`Available agents:`);
+    AGENT_FOLDERS.forEach((folder, index) => {
+      console.log(`  ${index + 1}. ${folder.slice(1).padEnd(10)} (${folder}/skills/)`);
+    });
+    console.log();
+
+    rl.question("Enter number or agent name: ", (answer: string) => {
+      rl.close();
+
+      const trimmed = answer.trim();
+      if (!trimmed) {
+        resolve(null);
+        return;
+      }
+
+      // Check if it's a number
+      const num = parseInt(trimmed, 10);
+      if (!Number.isNaN(num) && num >= 1 && num <= AGENT_FOLDERS.length) {
+        resolve(AGENT_FOLDERS[num - 1]);
+        return;
+      }
+
+      // Check if it's a valid agent name
+      const normalizedName = trimmed.startsWith(".") ? trimmed : `.${trimmed}`;
+      if (AGENT_FOLDERS.includes(normalizedName)) {
+        resolve(normalizedName);
+        return;
+      }
+
+      console.log(`\n❌ Invalid selection: ${trimmed}`);
+      resolve(null);
+    });
+  });
+}
+
+/**
+ * Perform the actual sync operation
+ */
+function performSync(agentFolder: string): void {
+  console.log(`\n🔗 Syncing skills to ${agentFolder}/...\n`);
+
+  const skills = getInstalledSkills();
+  let syncedCount = 0;
+  let skippedCount = 0;
+
+  const agentPath = join(PROJECT_ROOT, agentFolder);
+  const agentSkillsPath = join(agentPath, "skills");
+
+  // Create agent folder if it doesn't exist
+  if (!existsSync(agentPath)) {
+    mkdirSync(agentPath, { recursive: true });
+    console.log(`  📁 Created ${agentFolder}/`);
+  }
+
+  // Create skills subfolder if needed
+  if (!existsSync(agentSkillsPath)) {
+    mkdirSync(agentSkillsPath, { recursive: true });
+  }
+
+  // Create symlinks for each skill
+  for (const skill of skills) {
+    const linkPath = join(agentSkillsPath, skill.isFolder ? skill.name : `${skill.name}.md`);
+    const targetPath = skill.path;
+
+    // Calculate relative path from link location to target
+    const relativePath = relative(dirname(linkPath), targetPath);
+
+    // Check if something already exists at link path
+    let linkExists = false;
+    let isSymlink = false;
+    try {
+      lstatSync(linkPath);
+      linkExists = true;
+      isSymlink = lstatSync(linkPath).isSymbolicLink();
+    } catch {
+      // File doesn't exist, which is fine
+    }
+
+    if (linkExists) {
+      if (isSymlink) {
+        try {
+          const existingTarget = readlinkSync(linkPath);
+          if (existingTarget === relativePath) {
+            skippedCount++;
+            continue; // Already correct
+          }
+          // Wrong target, remove and recreate
+          unlinkSync(linkPath);
+        } catch {
+          // Broken symlink, remove it
+          try {
+            unlinkSync(linkPath);
+          } catch {
+            // Ignore
+          }
+        }
+      } else {
+        // Not a symlink, remove it
+        try {
+          const stat = lstatSync(linkPath);
+          if (stat.isDirectory()) {
+            rmSync(linkPath, { recursive: true, force: true });
+          } else {
+            unlinkSync(linkPath);
+          }
+        } catch {
+          // Ignore errors
+        }
+      }
+    }
+
+    // Create symlink
+    try {
+      symlinkSync(relativePath, linkPath);
+      syncedCount++;
+    } catch (error) {
+      console.error(`  ❌ Failed to link ${skill.name}: ${error}`);
+    }
+  }
+
+  console.log(`  ✓ ${agentFolder}/skills/ → ${skills.length} skills linked`);
+  console.log(`\n✅ Synced ${syncedCount} links, ${skippedCount} already up-to-date`);
+  console.log(`📌 Skills are now available in ${agentFolder}/skills/`);
+}
+
+/**
+ * Sync skills to agent-specific folders via symlinks.
+ * This allows each IDE/CLI to find skills in their expected location
+ * while maintaining a single source of truth in .skills/
+ */
+async function syncToAgentFolders(agentName?: string): Promise<void> {
+  let selectedAgent: string | null;
+
+  if (agentName) {
+    // Check if it's a valid agent name
+    const normalizedName = agentName.startsWith(".") ? agentName : `.${agentName}`;
+    if (!AGENT_FOLDERS.includes(normalizedName)) {
+      console.log(`\n❌ Unknown agent: ${agentName}`);
+      console.log(`\nAvailable agents:`);
+      for (const folder of AGENT_FOLDERS) {
+        console.log(`  - ${folder.slice(1)} (${folder})`);
+      }
+      return;
+    }
+    selectedAgent = normalizedName;
+  } else {
+    // Interactive mode
+    selectedAgent = await promptAgentSelection();
+    if (!selectedAgent) {
+      console.log("\n👋 Cancelled");
+      return;
+    }
+  }
+
+  performSync(selectedAgent);
+}
+
+/**
+ * Show status of agent folder symlinks
+ */
+function showSyncStatus(): void {
+  console.log("\n📊 Agent Folder Sync Status\n");
+
+  for (const folder of AGENT_FOLDERS) {
+    const agentPath = join(PROJECT_ROOT, folder);
+    const agentSkillsPath = join(agentPath, "skills");
+
+    if (!existsSync(agentPath)) {
+      console.log(`  ⚪ ${folder}/ - not created`);
+      continue;
+    }
+
+    if (!existsSync(agentSkillsPath)) {
+      console.log(`  🟡 ${folder}/ - no skills folder`);
+      continue;
+    }
+
+    try {
+      const entries = readdirSync(agentSkillsPath);
+      const symlinks = entries.filter((e) => {
+        try {
+          return lstatSync(join(agentSkillsPath, e)).isSymbolicLink();
+        } catch {
+          return false;
+        }
+      });
+      console.log(`  🟢 ${folder}/skills/ - ${symlinks.length} symlinks`);
+    } catch {
+      console.log(`  🔴 ${folder}/skills/ - error reading`);
+    }
+  }
+}
+
 function showHelp(): void {
   console.log(`
 📚 Skill Sync Utility
 
 Usage:
-  pnpm tsx .skills/scripts/sync-skills.ts <command>
+  pnpm skills:<command>
 
 Commands:
   list              List all installed skills
@@ -194,40 +414,59 @@ Commands:
   update            Update all skills
   add <source>      Add a skill (e.g., add /vercel/turborepo turborepo)
   cleanup           Remove agent-specific folders, move to .skills
+  
+Agent Sync:
+  sync2agent <agent>  Sync skills to your IDE/CLI folder
+  status              Show sync status for all agent folders
+  
+Supported Agents:
+  ${AGENT_FOLDERS.map((f) => f.slice(1)).join(", ")}
 
 Examples:
-  pnpm tsx .skills/scripts/sync-skills.ts list
-  pnpm tsx .skills/scripts/sync-skills.ts add /kubb-labs/kubb coding-style
-  pnpm tsx .skills/scripts/sync-skills.ts update
+  pnpm skills:list
+  pnpm skill2agent claude     # Sync to .claude/skills/
+  pnpm skill2agent cursor     # Sync to .cursor/skills/
+  pnpm skill2agent gemini     # Sync to .gemini/skills/
+  pnpm skills:status          # Check sync status
 `);
 }
 
 // Main
 const [, , command, ...args] = process.argv;
 
-switch (command) {
-  case "list":
-    listSkills();
-    break;
-  case "check":
-    checkUpdates();
-    break;
-  case "update":
-    updateAll();
-    break;
-  case "add":
-    if (args.length === 0) {
-      console.log("Usage: add <source> [skill-name]");
-      console.log("Example: add /kubb-labs/kubb coding-style");
-    } else {
-      installSkill(args[0], args[1]);
-    }
-    break;
-  case "cleanup":
-    console.log("\n🧹 Cleaning up agent folders...");
-    moveSkillsToUniversal();
-    console.log("✅ Done!");
-    break;
-  default:
-    showHelp();
+async function main() {
+  switch (command) {
+    case "list":
+      listSkills();
+      break;
+    case "check":
+      checkUpdates();
+      break;
+    case "update":
+      updateAll();
+      break;
+    case "add":
+      if (args.length === 0) {
+        console.log("Usage: add <source> [skill-name]");
+        console.log("Example: add /kubb-labs/kubb coding-style");
+      } else {
+        installSkill(args[0], args[1]);
+      }
+      break;
+    case "cleanup":
+      console.log("\n🧹 Cleaning up agent folders...");
+      moveSkillsToUniversal();
+      console.log("✅ Done!");
+      break;
+    case "sync2agent":
+      await syncToAgentFolders(args[0]);
+      break;
+    case "status":
+      showSyncStatus();
+      break;
+    default:
+      showHelp();
+  }
 }
+
+main();

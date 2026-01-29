@@ -14,10 +14,12 @@
     "check:fix": "biome check --write .",
     "check-types": "turbo run check-types",
     "codegen": "kubb",
-    "skills": "tsx .skills/sync-skills.ts",
     "skills:list": "tsx .skills/sync-skills.ts list",
     "skills:check": "tsx .skills/sync-skills.ts check",
-    "skills:update": "tsx .skills/sync-skills.ts update"
+    "skills:update": "tsx .skills/sync-skills.ts update",
+    "skill2agent": "tsx .skills/sync-skills.ts sync2agent",
+    "mcp": "tsx packages/lazy-dev-mcp/dist/index.js",
+    "mcp:dev": "tsx watch packages/lazy-dev-mcp/dist/index.js"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.3.8",

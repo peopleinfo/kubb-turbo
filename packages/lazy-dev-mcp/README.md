@@ -5,16 +5,18 @@ An MCP (Model Context Protocol) server for intelligent development automation in
 ## Features
 
 ### API Development Tools
+
 - **analyze_openapi** - Explore the OpenAPI specification to understand endpoints and schemas
-- **generate_api_hook** - Generate new API endpoints and hooks automatically
 - **analyze_payload** - Understand TypeScript types from generated hooks
 
-### Scaffolding Tools
-- **scaffold_page** - Create Next.js pages with API integration
-- **scaffold_component** - Create reusable React components
-- **setup_i18n** - Set up i18next internationalization
+### i18n Tools
+
+- **scan_i18n** - Scan app code for translation keys and compare with locale files
+- **translate_missing** - Find missing translations and add placeholders
+- **add_missing_keys** - Add missing keys with placeholder values
 
 ### Skills Management Tools
+
 - **list_skills** - List all installed AI coding skills
 - **search_skills** - Search for skills on skills.sh
 - **install_skill** - Install a skill from skills.sh
@@ -85,34 +87,6 @@ Analyze the OpenAPI specification to understand available endpoints.
 
 **Returns:** List of endpoints, schemas, and generated hook names.
 
-### generate_api_hook
-
-Generate a new API endpoint and its hooks.
-
-```json
-{
-  "name": "generate_api_hook",
-  "arguments": {
-    "endpoint": "/v1/users",
-    "method": "GET",
-    "operationId": "getUsers",
-    "summary": "List all users",
-    "responseSchema": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "properties": {
-          "id": { "type": "string" },
-          "name": { "type": "string" }
-        }
-      }
-    }
-  }
-}
-```
-
-**Returns:** Generated hook name, endpoint path, and usage example.
-
 ### analyze_payload
 
 Analyze TypeScript types for a generated hook.
@@ -128,68 +102,63 @@ Analyze TypeScript types for a generated hook.
 
 **Returns:** Request/response types, query/mutation keys, and usage examples.
 
-### scaffold_page
+### scan_i18n
 
-Create a new Next.js page with API integration.
+Scan an app to find translation keys used in code and compare with locale files.
 
 ```json
 {
-  "name": "scaffold_page",
+  "name": "scan_i18n",
   "arguments": {
-    "pagePath": "dashboard",
-    "title": "Dashboard",
-    "features": ["useGetCounter", "useIncrementCounter"],
-    "includeStore": false
+    "app": "nextjs",
+    "namespace": "common",
+    "includeLocations": true
   }
 }
 ```
 
-**Returns:** List of created files and page path.
+**Returns:**
 
-### scaffold_component
+- `usedKeys` - All translation keys found in code with file locations
+- `definedKeys` - Keys defined in locale files
+- `missingKeys` - Keys used in code but not defined in locales
+- `unusedKeys` - Keys defined but not used in code
+- `summary` - Statistics including coverage percentage
 
-Create a reusable React component.
+### translate_missing
+
+Find missing translations and add placeholders to locale files.
 
 ```json
 {
-  "name": "scaffold_component",
+  "name": "translate_missing",
   "arguments": {
-    "name": "CounterCard",
-    "type": "client",
-    "location": "components",
-    "hooks": ["useGetCounter"],
-    "props": [
-      { "name": "title", "type": "string" },
-      { "name": "count", "type": "number", "optional": true }
-    ]
+    "app": "nextjs",
+    "sourceLocale": "en",
+    "targetLocales": ["th", "ja"],
+    "namespace": "common",
+    "dryRun": true
   }
 }
 ```
 
-**Returns:** File path, component name, and import path.
+**Returns:** List of keys needing translation and updated files.
 
-### setup_i18n
+### add_missing_keys
 
-Set up i18next internationalization for the Next.js app.
+Add missing translation keys to all locale files with placeholder values.
 
 ```json
 {
-  "name": "setup_i18n",
+  "name": "add_missing_keys",
   "arguments": {
-    "locales": ["en", "th", "ja"],
-    "defaultLocale": "en",
-    "namespaces": ["common", "home"]
+    "app": "nextjs",
+    "namespace": "common"
   }
 }
 ```
 
-**Returns:** List of created files, instructions for completing setup.
-
-**Creates:**
-- Locale files in `locales/{locale}/{namespace}.json`
-- i18n configuration in `lib/i18n/`
-- Middleware for locale routing
-- LanguageSwitcher component
+**Returns:** Number of keys added and list of updated files.
 
 ### list_skills
 
@@ -283,24 +252,21 @@ Get the full content of an installed skill.
 
 The MCP server provides these resources:
 
-| Resource URI | Description |
-|--------------|-------------|
+| Resource URI     | Description               |
+| ---------------- | ------------------------- |
 | `project://info` | Monorepo structure overview |
 
 ## Testing
 
 Tests are located in the `tests/` directory:
 
-```
+```text
 tests/
 ├── setup.ts                    # Common test configuration
 ├── tools/
 │   ├── analyze-openapi.test.ts
 │   ├── analyze-payload.test.ts
-│   ├── generate-api-hook.test.ts
-│   ├── manage-skills.test.ts
-│   ├── scaffold-component.test.ts
-│   └── scaffold-page.test.ts
+│   └── manage-skills.test.ts
 └── utils/
     └── project-info.test.ts
 ```
@@ -315,17 +281,15 @@ pnpm test:coverage     # With coverage report
 
 ## Architecture
 
-```
+```text
 packages/lazy-dev-mcp/
 ├── src/
 │   ├── index.ts                 # MCP server entry point
 │   ├── tools/
 │   │   ├── analyze-openapi.ts   # OpenAPI analysis
 │   │   ├── analyze-payload.ts   # Hook type analysis
-│   │   ├── generate-api-hook.ts # Codegen automation
-│   │   ├── manage-skills.ts     # Skills CRUD operations
-│   │   ├── scaffold-component.ts
-│   │   └── scaffold-page.ts
+│   │   ├── i18n-tools.ts        # i18n scanning and translation
+│   │   └── manage-skills.ts     # Skills CRUD operations
 │   └── utils/
 │       └── project-info.ts      # Project structure utilities
 ├── tests/                       # Unit tests

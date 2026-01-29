@@ -113,43 +113,58 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:3001
 
 This project supports AI coding assistants. See `AGENTS.md` for context.
 
-### Install Skills
+### Skills Architecture
 
-There are two types of skills you can install:
+All skills are stored in `.skills/` as the **single source of truth**. Each team member syncs to their IDE:
 
-#### 1. Context7 Skills (`npx ctx7`)
+```text
+.skills/                   # ← All skills here (committed to git)
+    ├── api-development.md
+    ├── biome/
+    └── ...
 
-Context7 provides AI documentation lookup:
-
-```bash
-# Add Context7 documentation skill
-npx ctx7 skills add
-
-# This enables real-time documentation search via MCP
+.gemini/skills/           # ← Symlinks for Gemini
+.cursor/skills/           # ← Symlinks for Cursor
+.claude/skills/           # ← Symlinks for Claude Code
 ```
 
-#### 2. Universal Skills (`npx skills add`)
-
-[skills.sh](https://skills.sh) provides universal agent skills:
+### Sync Skills to Your IDE
 
 ```bash
-# Install from skills.sh registry
-npx skills add upstash/context7@documentation-lookup -y
+# Choose your IDE/CLI
+pnpm skill2agent gemini    # For Gemini
+pnpm skill2agent cursor    # For Cursor  
+pnpm skill2agent claude    # For Claude Code
+pnpm skill2agent copilot   # For GitHub Copilot
 
-# Install from GitHub
-npx skills add https://github.com/vercel-labs/agent-skills --skill vercel-read-docs -y
-
-# Generic pattern
-npx skills add <github-user>/<repo>@<skill-name> -y
+# Check sync status
+pnpm skills:status
 ```
 
-### Available Skills
+### Install New Skills
 
-| Type      | Skill                                       | Description                    |
-| --------- | ------------------------------------------- | ------------------------------ |
-| ctx7      | Context7 MCP                                | Real-time documentation lookup |
-| skills.sh | `upstash/context7@documentation-lookup`     | AI documentation search        |
-| skills.sh | `vercel-labs/agent-skills@vercel-read-docs` | Vercel docs integration        |
+```bash
+# Install from skills.sh (using built-in CLI)
+npx skills add vercel-labs/agent-skills --skill pr-review
+
+# Install from Context7
+npx ctx7 skills install /upstash/context7 documentation-lookup
+
+# Move installed skills to universal .skills/ folder
+pnpm skills:update
+
+# Then sync to your IDE
+pnpm skill2agent gemini
+```
+
+### Skill Commands
+
+| Command              | Description                              |
+| -------------------- | ---------------------------------------- |
+| `pnpm skill2agent <agent>` | Sync skills to your IDE folder    |
+| `pnpm skills:list`   | List all installed skills                |
+| `pnpm skills:status` | Check symlink status for all agents      |
+| `pnpm skills:update` | Update skills from sources               |
 
 Skills are installed to `.skills/` and provide project-specific context to AI agents.
 
@@ -205,3 +220,6 @@ Skills are installed to `.skills/` and provide project-specific context to AI ag
 
 - [skills.sh](https://skills.sh) - Universal agent skills
 - [Model Context Protocol](https://modelcontextprotocol.io) - AI tool integration
+
+## Can inspired 
+https://www.chatprd.ai/product/features/write-prd
