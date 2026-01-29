@@ -63,14 +63,34 @@ TypeScript Controllers + Types (YOU EDIT)
 
 ## Skills
 
-Load the relevant skill file before starting a task:
+All skills are in `.skills/`. Load the relevant skill before starting a specific task.
 
-| Task               | Skill                                                              |
-| ------------------ | ------------------------------------------------------------------ |
-| API / OpenAPI work | [.skills/api-development.md](.skills/api-development.md)           |
-| Frontend / React   | [.skills/frontend-development.md](.skills/frontend-development.md) |
-| Code generation    | [.skills/codegen.md](.skills/codegen.md)                           |
-| MCP tools          | [.skills/mcp-integration.md](.skills/mcp-integration.md)           |
+### Project Skills (Custom)
+
+These are project-specific skills for this monorepo:
+
+| Task               | Skill File                                                 |
+| ------------------ | ---------------------------------------------------------- |
+| API / OpenAPI work | [api-development.md](.skills/api-development.md)           |
+| Frontend / React   | [frontend-development.md](.skills/frontend-development.md) |
+| Code generation    | [codegen.md](.skills/codegen.md)                           |
+| MCP tools          | [mcp-integration.md](.skills/mcp-integration.md)           |
+
+### Community Skills (On-Demand)
+
+Downloaded from [skills.sh](https://skills.sh). Load when needed:
+
+| Task                 | Skill Folder (contains SKILL.md)                                           |
+| -------------------- | -------------------------------------------------------------------------- |
+| Turborepo / Monorepo | [turborepo/](.skills/turborepo/SKILL.md)                                   |
+| TanStack Query       | [tanstack-query/](.skills/tanstack-query/SKILL.md)                         |
+| Zustand State        | [zustand-state-management/](.skills/zustand-state-management/SKILL.md)     |
+| pnpm Workspaces      | [pnpm/](.skills/pnpm/SKILL.md)                                             |
+| Biome Lint/Format    | [biome/](.skills/biome/SKILL.md)                                           |
+| TypeScript Patterns  | [typescript-expert/](.skills/typescript-expert/SKILL.md)                   |
+| Next.js App Router   | [nextjs-app-router-patterns/](.skills/nextjs-app-router-patterns/SKILL.md) |
+| OpenAPI → TypeScript | [openapi-to-typescript/](.skills/openapi-to-typescript/SKILL.md)           |
+| MCP Server Building  | [mcp-builder/](.skills/mcp-builder/SKILL.md)                               |
 
 ---
 
@@ -149,6 +169,7 @@ import { app } from "@repo/api/server";
    - Fix any TypeScript errors before proceeding
 
 4. **Run Build**
+
    ```bash
    pnpm build
    ```

@@ -23,6 +23,14 @@ import { generateApiHook } from "./tools/generate-api-hook.js";
 import { analyzePayload } from "./tools/analyze-payload.js";
 import { scaffoldPage } from "./tools/scaffold-page.js";
 import { scaffoldComponent } from "./tools/scaffold-component.js";
+import {
+  listSkills,
+  searchSkills,
+  installSkill,
+  updateSkills,
+  initSkill,
+  getSkillContent,
+} from "./tools/manage-skills.js";
 import { getProjectInfo } from "./utils/project-info.js";
 
 // Tool definitions
@@ -169,6 +177,95 @@ const TOOLS = [
         },
       },
       required: ["name", "type"],
+    },
+  },
+  // Skills Management Tools
+  {
+    name: "list_skills",
+    description:
+      "List all installed AI coding skills. Returns both internal (project-specific) and external (from skills.sh) skills.",
+    inputSchema: {
+      type: "object" as const,
+      properties: {},
+    },
+  },
+  {
+    name: "search_skills",
+    description:
+      "Search for available skills on skills.sh. Use this to find skills for specific technologies or patterns.",
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        query: {
+          type: "string",
+          description: "Search query (e.g., 'react', 'typescript', 'shadcn')",
+        },
+      },
+      required: ["query"],
+    },
+  },
+  {
+    name: "install_skill",
+    description:
+      "Install a skill from skills.sh. Use 'search_skills' first to find the right source.",
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        source: {
+          type: "string",
+          description:
+            "Skill source (e.g., '/kubb-labs/kubb', '/vercel/turborepo')",
+        },
+        skillName: {
+          type: "string",
+          description: "Optional specific skill name from the source",
+        },
+      },
+      required: ["source"],
+    },
+  },
+  {
+    name: "update_skills",
+    description:
+      "Update all installed skills to their latest versions from skills.sh.",
+    inputSchema: {
+      type: "object" as const,
+      properties: {},
+    },
+  },
+  {
+    name: "init_skill",
+    description:
+      "Create a new internal skill file for project-specific patterns and conventions.",
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        name: {
+          type: "string",
+          description:
+            "Skill name in kebab-case (e.g., 'api-patterns', 'testing-conventions')",
+        },
+        description: {
+          type: "string",
+          description: "Brief description of what this skill covers",
+        },
+      },
+      required: ["name"],
+    },
+  },
+  {
+    name: "get_skill",
+    description:
+      "Get the full content of an installed skill. Use 'list_skills' first to see available skills.",
+    inputSchema: {
+      type: "object" as const,
+      properties: {
+        skillName: {
+          type: "string",
+          description: "Name of the skill to retrieve",
+        },
+      },
+      required: ["skillName"],
     },
   },
 ];
@@ -346,6 +443,86 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
             {
               type: "text",
               text: JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      }
+
+      // Skills Management
+      case "list_skills": {
+        const result = await listSkills();
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      }
+
+      case "search_skills": {
+        const result = await searchSkills(args?.query as string);
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      }
+
+      case "install_skill": {
+        const result = await installSkill(
+          args?.source as string,
+          args?.skillName as string | undefined,
+        );
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      }
+
+      case "update_skills": {
+        const result = await updateSkills();
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      }
+
+      case "init_skill": {
+        const result = await initSkill(args?.name as string, {
+          description: args?.description as string | undefined,
+        });
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(result, null, 2),
+            },
+          ],
+        };
+      }
+
+      case "get_skill": {
+        const result = await getSkillContent(args?.skillName as string);
+        return {
+          content: [
+            {
+              type: "text",
+              text: result.success
+                ? result.content!
+                : JSON.stringify(result, null, 2),
             },
           ],
         };

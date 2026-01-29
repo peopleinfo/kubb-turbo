@@ -105,12 +105,34 @@ import { Button } from "@/components/ui/button";
 
 ## Skills
 
-See `.skills/` for detailed guides:
+All skills are in `.skills/`. Load the relevant skill before starting a task.
 
-- `api-development.md` - tsoa controllers and OpenAPI
-- `frontend-development.md` - React components and pages
-- `mcp-integration.md` - MCP automation tools
-- `codegen.md` - Kubb workflow
+### Project Skills (Custom)
+
+These are project-specific skills you edit directly:
+
+| Skill                     | Purpose                                   |
+| ------------------------- | ----------------------------------------- |
+| `api-development.md`      | tsoa controllers, Express routes, OpenAPI |
+| `frontend-development.md` | React components, Next.js pages           |
+| `codegen.md`              | Kubb workflow, code generation            |
+| `mcp-integration.md`      | MCP automation tools                      |
+
+### Community Skills (On-Demand)
+
+Downloaded from [skills.sh](https://skills.sh). Each folder contains `SKILL.md`:
+
+| Skill                         | Purpose                                   |
+| ----------------------------- | ----------------------------------------- |
+| `turborepo/`                  | Monorepo build system, caching, pipelines |
+| `tanstack-query/`             | React Query hooks, data fetching          |
+| `zustand-state-management/`   | Zustand store patterns                    |
+| `pnpm/`                       | pnpm workspaces, catalogs                 |
+| `biome/`                      | Linting and formatting                    |
+| `typescript-expert/`          | Advanced TypeScript patterns              |
+| `nextjs-app-router-patterns/` | Next.js App Router best practices         |
+| `openapi-to-typescript/`      | OpenAPI → TypeScript generation           |
+| `mcp-builder/`                | Building MCP servers                      |
 
 ## Environment
 

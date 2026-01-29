@@ -92,7 +92,7 @@ export async function getProjectInfo(): Promise<ProjectInfo> {
 
 export async function getWebAppPath(): Promise<string> {
   const root = await findProjectRoot();
-  return join(root, "apps/web");
+  return join(root, "apps/nextjs");
 }
 
 export async function getApiPackagePath(): Promise<string> {
