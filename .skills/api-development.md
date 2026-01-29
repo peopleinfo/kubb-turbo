@@ -1,77 +1,152 @@
 ---
 name: API Development
-description: OpenAPI spec editing, endpoint design, and Kubb code generation workflow
+description: tsoa controllers, types, and OpenAPI code generation workflow
 ---
 
 # API Development Skill
 
 ## Overview
 
-This skill covers creating and modifying API endpoints using OpenAPI specifications and generating TypeScript code with Kubb.
+This skill covers creating and modifying API endpoints using **tsoa controllers** and TypeScript types. The OpenAPI spec is auto-generated from your code.
 
 ## Key Files
 
-- **OpenAPI Spec**: `packages/api/openapi.yaml`
-- **Kubb Config**: `kubb.config.ts`
+- **Controllers**: `packages/api/src/controllers/*.controller.ts` (YOU EDIT)
+- **Types**: `packages/api/src/types.ts` (YOU EDIT)
+- **OpenAPI Spec**: `packages/api/openapi.yaml` (GENERATED - never edit!)
 - **Generated Code**: `packages/api/src/gen/`
+
+## Code Generation Flow
+
+```text
+TypeScript Controllers + Types (YOU EDIT)
+            ↓
+      pnpm tsoa:spec
+            ↓
+    openapi.yaml (GENERATED)
+            ↓
+      pnpm codegen (Kubb)
+            ↓
+   React Query hooks (GENERATED)
+```
+
+**Single command:** `pnpm codegen` does everything!
 
 ## Workflow
 
-### 1. Design the Endpoint
+### 1. Define Types
 
-Before coding, plan your endpoint:
+Edit `packages/api/src/types.ts`:
 
-```yaml
-# Template for new endpoint
-/v1/{resource}:
-  get:
-    operationId: get{Resource}
-    summary: Get {resource} data
-    responses:
-      "200":
-        description: Success
-        content:
-          application/json:
-            schema:
-              $ref: "#/components/schemas/{Resource}Response"
+```typescript
+/**
+ * User Types
+ * JSDoc comments become OpenAPI descriptions
+ */
+
+export interface UserResponse {
+  /** Unique user ID */
+  id: string;
+  /** User's email address */
+  email: string;
+  /** User's display name */
+  name: string;
+  /** ISO timestamp of creation */
+  createdAt: string;
+}
+
+export interface CreateUserRequest {
+  /** User's email (must be unique) */
+  email: string;
+  /** User's display name */
+  name: string;
+}
+
+export interface UpdateUserRequest {
+  /** New display name */
+  name?: string;
+}
 ```
 
-### 2. Add to OpenAPI Spec
+### 2. Create Controller
 
-Edit `packages/api/openapi.yaml`:
+Create `packages/api/src/controllers/user.controller.ts`:
 
-```yaml
-paths:
-  /v1/your-endpoint:
-    get:
-      operationId: getYourEndpoint # camelCase, unique
-      summary: Brief description
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        "200":
-          description: OK
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/YourResponse"
+```typescript
+import {
+  Body,
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Route,
+  Tags,
+  Path,
+} from "tsoa";
+import type {
+  UserResponse,
+  CreateUserRequest,
+  UpdateUserRequest,
+} from "../types";
 
-components:
-  schemas:
-    YourResponse:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-      required:
-        - id
-        - name
+@Route("v1/users")
+@Tags("Users")
+export class UserController extends Controller {
+  /**
+   * Get all users
+   * @summary List users
+   */
+  @Get()
+  public async getUsers(): Promise<UserResponse[]> {
+    // Implementation
+    return [];
+  }
+
+  /**
+   * Get a user by ID
+   * @summary Get user
+   */
+  @Get("{id}")
+  public async getUser(@Path() id: string): Promise<UserResponse> {
+    // Implementation
+    return { id, email: "", name: "", createdAt: "" };
+  }
+
+  /**
+   * Create a new user
+   * @summary Create user
+   */
+  @Post()
+  public async createUser(
+    @Body() body: CreateUserRequest,
+  ): Promise<UserResponse> {
+    // Implementation
+    return { id: "", email: body.email, name: body.name, createdAt: "" };
+  }
+
+  /**
+   * Update a user
+   * @summary Update user
+   */
+  @Put("{id}")
+  public async updateUser(
+    @Path() id: string,
+    @Body() body: UpdateUserRequest,
+  ): Promise<UserResponse> {
+    // Implementation
+    return { id, email: "", name: body.name ?? "", createdAt: "" };
+  }
+
+  /**
+   * Delete a user
+   * @summary Delete user
+   */
+  @Delete("{id}")
+  public async deleteUser(@Path() id: string): Promise<void> {
+    // Implementation
+  }
+}
 ```
 
 ### 3. Generate Code
@@ -80,138 +155,111 @@ components:
 pnpm codegen
 ```
 
-This generates:
+This:
 
-- **Types**: `packages/api/src/gen/types/`
-- **Clients**: `packages/api/src/gen/clients/`
-- **Hooks**: `packages/api/src/gen/hooks/`
+1. Runs `tsoa:spec` → generates `openapi.yaml`
+2. Runs `kubb` → generates types, clients, and hooks
 
 ### 4. Use in Frontend
 
 ```typescript
 import {
-  useGetYourEndpoint, // Query hook
-  useCreateYourEndpoint, // Mutation hook
-  getYourEndpointQueryKey, // For cache invalidation
+  useGetUsers, // Query hook
+  useCreateUser, // Mutation hook
+  getUsersQueryKey, // For cache invalidation
 } from "@repo/api";
 ```
 
-## Operation Types
+## tsoa Decorators Reference
 
-### GET (Query)
+### Route & Tags
 
-```yaml
-get:
-  operationId: getCounter
-  responses:
-    "200":
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/CounterResponse"
+```typescript
+@Route("v1/resource") // Base path
+@Tags("ResourceName") // OpenAPI tag for grouping
+export class ResourceController extends Controller {}
 ```
 
-**Generated hook**: `useGetCounter()` (TanStack Query)
+### HTTP Methods
 
-### POST (Mutation)
-
-```yaml
-post:
-  operationId: incrementCounter
-  requestBody:
-    required: true
-    content:
-      application/json:
-        schema:
-          $ref: "#/components/schemas/CounterDeltaRequest"
-  responses:
-    "200":
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/CounterResponse"
+```typescript
+@Get()                    // GET /v1/resource
+@Get("{id}")              // GET /v1/resource/:id
+@Post()                   // POST /v1/resource
+@Put("{id}")              // PUT /v1/resource/:id
+@Delete("{id}")           // DELETE /v1/resource/:id
+@Patch("{id}")            // PATCH /v1/resource/:id
 ```
 
-**Generated hook**: `useIncrementCounter()` (mutation)
+### Parameters
 
-## Schema Patterns
+```typescript
+// Path parameters
+@Get("{id}")
+async getItem(@Path() id: string) { }
 
-### Request/Response Pair
+// Query parameters
+@Get()
+async getItems(
+  @Query() page?: number,
+  @Query() limit?: number
+) { }
 
-```yaml
-components:
-  schemas:
-    # Request
-    CreateUserRequest:
-      type: object
-      properties:
-        email:
-          type: string
-          format: email
-        name:
-          type: string
-      required:
-        - email
-        - name
+// Request body
+@Post()
+async createItem(@Body() body: CreateItemRequest) { }
 
-    # Response
-    UserResponse:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        email:
-          type: string
-        name:
-          type: string
-        createdAt:
-          type: string
-          format: date-time
-      required:
-        - id
-        - email
-        - name
-        - createdAt
+// Headers
+@Get()
+async getItem(@Header("x-api-key") apiKey: string) { }
 ```
 
-### Pagination
+### Response Types
 
-```yaml
-PaginatedResponse:
-  type: object
-  properties:
-    items:
-      type: array
-      items:
-        $ref: "#/components/schemas/Item"
-    total:
-      type: integer
-    page:
-      type: integer
-    pageSize:
-      type: integer
-  required:
-    - items
-    - total
-    - page
-    - pageSize
+```typescript
+// Return type becomes response schema
+async getItems(): Promise<ItemResponse[]> { }
+
+// Optional body with ?
+async createItem(@Body() body?: CreateItemRequest) { }
+```
+
+## Existing Example: Counter Controller
+
+See `packages/api/src/controllers/counter.controller.ts`:
+
+```typescript
+@Route("v1/counter")
+@Tags("Counter")
+export class CounterController extends Controller {
+  @Get()
+  public async getCounter(): Promise<CounterResponse> {}
+
+  @Post("increment")
+  public async incrementCounter(
+    @Body() body?: CounterDeltaRequest,
+  ): Promise<CounterResponse> {}
+
+  @Post("reset")
+  public async resetCounter(
+    @Body() body?: CounterResetRequest,
+  ): Promise<CounterResponse> {}
+}
 ```
 
 ## Naming Conventions
 
-| Type        | Convention           | Example                          |
-| ----------- | -------------------- | -------------------------------- |
-| operationId | camelCase, verb+noun | `getCounter`, `createUser`       |
-| Schemas     | PascalCase           | `CounterResponse`, `UserRequest` |
-| Paths       | kebab-case           | `/v1/user-profiles`              |
+| Type        | Convention           | Example                                |
+| ----------- | -------------------- | -------------------------------------- |
+| Controllers | PascalCase + suffix  | `UserController`, `OrderController`    |
+| Routes      | kebab-case           | `v1/user-profiles`, `v1/orders`        |
+| Types       | PascalCase           | `UserResponse`, `CreateUserRequest`    |
+| Methods     | camelCase, verb+noun | `getUser`, `createOrder`, `deleteItem` |
 
-## Validation
-
-After making changes:
+## Validation After Changes
 
 ```bash
-# Generate code
+# Generate OpenAPI + hooks
 pnpm codegen
 
 # Verify types
@@ -223,8 +271,9 @@ pnpm build
 
 ## Tips
 
-1. **Always add `required` arrays** for response schemas
-2. **Use `$ref` for reusable schemas** instead of inline definitions
-3. **operationId must be unique** across the entire spec
-4. **Run codegen immediately** after spec changes
-5. **Never edit generated files** in `src/gen/`
+1. **Never edit `openapi.yaml`** - it's generated from controllers
+2. **Use JSDoc comments** - they become OpenAPI descriptions
+3. **Define types in `types.ts`** - single source of truth
+4. **Run `pnpm codegen` after any API change**
+5. **Use `@Body() body?` for optional request bodies**
+6. **Return `Promise<void>` for DELETE operations**

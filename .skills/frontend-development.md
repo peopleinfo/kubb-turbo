@@ -11,7 +11,7 @@ This skill covers building React components and pages in the `apps/web` Next.js 
 
 ## Key Directories
 
-```
+```text
 apps/web/
 ├── app/                    # Next.js App Router pages
 │   ├── layout.tsx         # Root layout with providers
@@ -21,6 +21,8 @@ apps/web/
 ├── components/
 │   └── ui/                # shadcn-style components
 ├── store/                 # Zustand stores
+│   ├── app.ts            # App-wide state (theme, etc.)
+│   └── counter.ts        # Counter state
 └── lib/
     └── utils.ts           # Utility functions (cn, etc.)
 ```
@@ -84,60 +86,127 @@ export function IncrementButton() {
 }
 ```
 
+## Zustand Stores
+
+### Counter Store
+
+```typescript
+// store/counter.ts
+import { useCounterStore, useCounterConfig } from '@/store/counter'
+
+function Counter() {
+  // Get state
+  const count = useCounterStore((s) => s.count)
+  const config = useCounterConfig()
+
+  // Get actions
+  const inc = useCounterStore((s) => s.inc)
+  const dec = useCounterStore((s) => s.dec)
+  const reset = useCounterStore((s) => s.reset)
+  const syncFromApi = useCounterStore((s) => s.syncFromApi)
+
+  return (
+    <div>
+      <span>{count}</span>
+      <button onClick={inc}>+{config.step}</button>
+    </div>
+  )
+}
+```
+
+### App Store (Theme)
+
+```typescript
+// store/app.ts
+import { useAppStore, useDarkMode, useThemeMode } from '@/store/app'
+
+function ThemeToggle() {
+  const isDarkMode = useDarkMode()
+  const themeMode = useThemeMode()
+  const { toggleDarkMode, setThemeMode } = useAppStore()
+
+  return (
+    <div>
+      <button onClick={toggleDarkMode}>
+        {isDarkMode ? '🌙' : '☀️'}
+      </button>
+      <select value={themeMode} onChange={(e) => setThemeMode(e.target.value)}>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+        <option value="system">System</option>
+      </select>
+    </div>
+  )
+}
+```
+
 ## Component Patterns
 
-### Client Component with API
+### Client Component with API + Local State
 
 ```typescript
 'use client'
 
-import { useMemo } from 'react'
+import { useMemo, useCallback, useEffect } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useGetData, useUpdateData, getDataQueryKey } from '@repo/api'
-import { useLocalStore } from '@/store/local'
+import { useGetCounter, useIncrementCounter, getCounterQueryKey } from '@repo/api'
+import { useCounterStore, useCounterConfig } from '@/store/counter'
 import { Button } from '@/components/ui/button'
 
-export function DataCard() {
+export function CounterCard() {
   const queryClient = useQueryClient()
   const baseURL = useMemo(() => process.env.NEXT_PUBLIC_API_BASE_URL, [])
   const apiEnabled = Boolean(baseURL)
 
-  // Local state
-  const localValue = useLocalStore((s) => s.value)
-  const setLocalValue = useLocalStore((s) => s.setValue)
+  // Local Zustand store
+  const count = useCounterStore((s) => s.count)
+  const localInc = useCounterStore((s) => s.inc)
+  const syncFromApi = useCounterStore((s) => s.syncFromApi)
+  const config = useCounterConfig()
 
   // API query
-  const query = useGetData({
+  const counterQuery = useGetCounter({
     query: { enabled: apiEnabled },
     client: { baseURL },
   })
 
   // API mutation
-  const mutation = useUpdateData({
+  const incrementMutation = useIncrementCounter({
     client: { baseURL },
     mutation: {
       onSuccess: (data) => {
-        setLocalValue(data.value)
-        queryClient.invalidateQueries({ queryKey: getDataQueryKey() })
+        syncFromApi(data.count, data.updatedAt)
+        queryClient.invalidateQueries({ queryKey: getCounterQueryKey() })
       },
     },
   })
 
+  // Sync from API on load
+  useEffect(() => {
+    if (counterQuery.data) {
+      syncFromApi(counterQuery.data.count, counterQuery.data.updatedAt)
+    }
+  }, [counterQuery.data, syncFromApi])
+
+  // Use API when available, fallback to local
+  const handleIncrement = useCallback(() => {
+    if (apiEnabled) {
+      incrementMutation.mutate({ data: { amount: config.step } })
+    } else {
+      localInc()
+    }
+  }, [apiEnabled, incrementMutation, config.step, localInc])
+
   // Display value: prefer API when connected
-  const displayValue = apiEnabled && query.data
-    ? query.data.value
-    : localValue
+  const displayCount = apiEnabled && counterQuery.data
+    ? counterQuery.data.count
+    : count
 
   return (
     <div className="rounded-xl border border-zinc-200 p-6">
-      <h2 className="text-xl font-semibold">Data Card</h2>
-      <p className="text-3xl font-bold">{displayValue}</p>
-      <Button
-        onClick={() => mutation.mutate({ data: { value: displayValue + 1 } })}
-        disabled={mutation.isPending}
-      >
-        Update
-      </Button>
+      <h2 className="text-xl font-semibold">Counter</h2>
+      <p className="text-5xl font-bold">{displayCount}</p>
+      <Button onClick={handleIncrement}>+{config.step}</Button>
     </div>
   )
 }
@@ -250,7 +319,7 @@ const handleAction = () => {
 | Pages             | `page.tsx` in route folder | `app/counter/page.tsx` |
 | Client Components | kebab-case                 | `counter-card.tsx`     |
 | Server Components | kebab-case                 | `header.tsx`           |
-| Stores            | kebab-case                 | `counter.ts`           |
+| Stores            | kebab-case                 | `counter.ts`, `app.ts` |
 
 ## Tips
 
@@ -259,3 +328,5 @@ const handleAction = () => {
 3. **Sync local state with API** in mutation `onSuccess`
 4. **Use `queryKey` exports** for cache invalidation
 5. **Prefer composition** over deep component trees
+6. **Use `useCallback`** for handlers passed to children
+7. **Check `@repo/api` exports** for available hooks

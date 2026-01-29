@@ -121,6 +121,50 @@ import { app } from "@repo/api/server";
 
 ---
 
+## Task Checklist
+
+> ⚠️ **IMPORTANT:** Every task MUST complete the following before being considered done.
+
+### Required Steps
+
+1. **Complete the Task**
+   - Implement the requested feature, fix, or change
+   - Ensure the code follows project conventions
+
+2. **Run Lint Check**
+
+   ```bash
+   pnpm lint
+   ```
+
+   - Fix any lint errors before proceeding
+   - Run `pnpm lint:fix` to auto-fix warnings
+
+3. **Run Type Check**
+
+   ```bash
+   pnpm check-types
+   ```
+
+   - Fix any TypeScript errors before proceeding
+
+4. **Run Build**
+   ```bash
+   pnpm build
+   ```
+
+   - Ensure the project builds successfully
+
+### Completion Criteria
+
+A task is **NOT complete** until:
+
+- [ ] Lint passes (`pnpm lint`)
+- [ ] Type check passes (`pnpm check-types`)
+- [ ] Build succeeds (`pnpm build`)
+
+---
+
 ## Workflows
 
 ### Add API endpoint

@@ -12,96 +12,17 @@ The `lazy-dev-mcp` package provides an MCP (Model Context Protocol) server that 
 ## Key Files
 
 - **MCP Package**: `packages/lazy-dev-mcp/`
-- **Generated API**: `packages/api/src/gen/`
-- **OpenAPI Spec**: `packages/api/openapi.yaml`
+- **Controllers**: `packages/api/src/controllers/` (source of truth)
+- **Types**: `packages/api/src/types.ts` (source of truth)
+- **Generated Code**: `packages/api/src/gen/`
 
 ## Available Tools
 
 The lazy-dev-mcp server provides these tools:
 
-### 1. `generate_api_hook`
+### 1. `analyze_openapi`
 
-Generate or update API hooks based on endpoint specifications.
-
-**Input:**
-
-```json
-{
-  "endpoint": "/v1/users",
-  "method": "GET",
-  "description": "Fetch all users"
-}
-```
-
-**What it does:**
-
-1. Analyzes the endpoint pattern
-2. Updates `packages/api/openapi.yaml`
-3. Runs `pnpm codegen`
-4. Returns the generated hook name and usage example
-
-### 2. `analyze_payload`
-
-Analyze TypeScript types from generated API code.
-
-**Input:**
-
-```json
-{
-  "hookName": "useGetCounter"
-}
-```
-
-**What it does:**
-
-1. Looks up the hook in `packages/api/src/gen/hooks/`
-2. Extracts request/response types
-3. Returns full TypeScript type definitions
-
-### 3. `scaffold_page`
-
-Create a new page with API integration.
-
-**Input:**
-
-```json
-{
-  "pagePath": "dashboard",
-  "features": ["useGetCounter", "useIncrementCounter"],
-  "title": "Dashboard"
-}
-```
-
-**What it does:**
-
-1. Creates `apps/web/app/{pagePath}/page.tsx`
-2. Creates component file with hook integration
-3. Adds proper loading/error states
-4. Sets up cache invalidation
-
-### 4. `scaffold_component`
-
-Create a reusable component.
-
-**Input:**
-
-```json
-{
-  "name": "UserCard",
-  "type": "client",
-  "hooks": ["useGetUser"]
-}
-```
-
-**What it does:**
-
-1. Creates component in `apps/web/components/`
-2. Adds proper imports and hook usage
-3. Follows project conventions
-
-### 5. `analyze_openapi`
-
-Get information about the current API spec.
+Analyze the OpenAPI specification to understand available endpoints and schemas.
 
 **Input:**
 
@@ -117,18 +38,135 @@ Get information about the current API spec.
 2. Returns matching endpoints and schemas
 3. Shows available hooks for each endpoint
 
+**Use cases:**
+
+- Explore what endpoints exist before adding new ones
+- Find hook names to use in frontend code
+- Understand the API structure
+
+### 2. `analyze_payload`
+
+Analyze TypeScript types for a generated hook.
+
+**Input:**
+
+```json
+{
+  "hookName": "useGetCounter"
+}
+```
+
+**What it does:**
+
+1. Looks up the hook in `packages/api/src/gen/hooks/`
+2. Extracts request/response types
+3. Returns full TypeScript type definitions
+
+**Use cases:**
+
+- Understand what data a hook returns
+- Find request body shape for mutations
+- Debug type issues
+
+### 3. `scaffold_page`
+
+Create a new page with API integration.
+
+**Input:**
+
+```json
+{
+  "pagePath": "dashboard",
+  "title": "Dashboard",
+  "features": ["useGetCounter", "useIncrementCounter"],
+  "includeStore": true
+}
+```
+
+**What it does:**
+
+1. Creates `apps/web/app/{pagePath}/page.tsx`
+2. Creates component file with hook integration
+3. Adds proper loading/error states
+4. Sets up cache invalidation
+5. Optionally includes Zustand store
+
+### 4. `scaffold_component`
+
+Create a reusable React component.
+
+**Input:**
+
+```json
+{
+  "name": "UserCard",
+  "type": "client",
+  "hooks": ["useGetUser"],
+  "props": [
+    { "name": "userId", "type": "string" },
+    { "name": "className", "type": "string", "optional": true }
+  ]
+}
+```
+
+**What it does:**
+
+1. Creates component in `apps/web/components/`
+2. Adds proper imports and hook usage
+3. Follows project conventions
+
+### 5. `generate_api_hook`
+
+> ⚠️ **Note:** This tool modifies `openapi.yaml` directly. However, the project uses **tsoa controllers** as the source of truth. For new endpoints, prefer creating controllers manually.
+
+Generate or update an API endpoint in the OpenAPI spec.
+
+**Input:**
+
+```json
+{
+  "endpoint": "/v1/users",
+  "method": "GET",
+  "operationId": "getUsers",
+  "summary": "List all users",
+  "responseSchema": {
+    "type": "array",
+    "items": { "$ref": "#/components/schemas/UserResponse" }
+  }
+}
+```
+
+**Recommended workflow instead:**
+
+1. Create controller in `packages/api/src/controllers/`
+2. Add types in `packages/api/src/types.ts`
+3. Run `pnpm codegen`
+
+## Resources
+
+The MCP server also provides these read-only resources:
+
+### `lazydev://project-info`
+
+Returns project structure and configuration.
+
+### `lazydev://generated-hooks`
+
+Returns list of all generated React Query hooks.
+
 ## Using the MCP
 
 ### Starting the Server
 
 ```bash
 cd packages/lazy-dev-mcp
+pnpm build
 pnpm start
 ```
 
 ### MCP Configuration
 
-Add to your MCP client config:
+Add to your MCP client config (e.g., Claude Desktop):
 
 ```json
 {
@@ -144,78 +182,99 @@ Add to your MCP client config:
 
 ## Workflow Examples
 
-### Adding a New API Endpoint
+### Understanding the API
 
-1. Ask MCP to generate hook:
+```javascript
+// Get all endpoints
+analyze_openapi({ filter: "" });
 
-```
-generate_api_hook({
-  endpoint: "/v1/products",
-  method: "GET",
-  description: "List all products",
-  responseSchema: {
-    type: "array",
-    items: { "$ref": "#/components/schemas/Product" }
-  }
-})
-```
+// Get counter-related endpoints
+analyze_openapi({ filter: "counter" });
 
-2. MCP updates OpenAPI spec and runs codegen
-
-3. Ask MCP to scaffold a page:
-
-```
-scaffold_page({
-  pagePath: "products",
-  features: ["useGetProducts"],
-  title: "Products"
-})
+// Get type info for a hook
+analyze_payload({ hookName: "useGetCounter" });
 ```
 
 ### Creating a Feature Page
 
-1. Analyze existing hooks:
+1. **Analyze existing hooks:**
 
-```
-analyze_payload({ hookName: "useGetCounter" })
-```
+   ```javascript
+   analyze_payload({ hookName: "useGetCounter" });
+   ```
 
-2. Scaffold the page:
+2. **Scaffold the page:**
 
-```
-scaffold_page({
-  pagePath: "counter-dashboard",
-  features: ["useGetCounter", "useIncrementCounter", "useResetCounter"],
-  title: "Counter Dashboard"
-})
-```
+   ```javascript
+   scaffold_page({
+     pagePath: "counter-dashboard",
+     title: "Counter Dashboard",
+     features: ["useGetCounter", "useIncrementCounter", "useResetCounter"],
+     includeStore: true,
+   });
+   ```
 
-### Understanding the API
+### Adding a New API Endpoint (Recommended Way)
 
-```
-analyze_openapi({ filter: "" })  // Get all endpoints
-analyze_openapi({ filter: "counter" })  // Get counter-related only
-```
+Instead of using `generate_api_hook`, follow the tsoa workflow:
+
+1. **Add types** in `packages/api/src/types.ts`:
+
+   ```typescript
+   export interface ProductResponse {
+     id: string;
+     name: string;
+     price: number;
+   }
+   ```
+
+2. **Create controller** in `packages/api/src/controllers/product.controller.ts`:
+
+   ```typescript
+   @Route("v1/products")
+   @Tags("Products")
+   export class ProductController extends Controller {
+     @Get()
+     async getProducts(): Promise<ProductResponse[]> { ... }
+   }
+   ```
+
+3. **Generate code:**
+
+   ```bash
+   pnpm codegen
+   ```
+
+4. **Scaffold UI:**
+
+   ```javascript
+   scaffold_page({
+     pagePath: "products",
+     title: "Products",
+     features: ["useGetProducts"],
+   });
+   ```
 
 ## Best Practices
 
 1. **Use analyze before scaffold** - understand what's available
-2. **Let MCP run codegen** - it handles the full workflow
+2. **Prefer tsoa controllers** over `generate_api_hook` for new endpoints
 3. **Review generated code** - MCP follows conventions but verify
-4. **Combine tools** - generate hook → analyze → scaffold page
+4. **Combine tools** - analyze → scaffold page/component
+5. **Check generated files** - ensure they match project patterns
 
-## Integration with Agents
+## Integration with AI Agents
 
 When an AI agent uses this MCP:
 
-1. **For new API features:**
-   - Use `analyze_openapi` to check what exists
-   - Use `generate_api_hook` to add endpoints
+1. **For understanding code:**
+   - Use `analyze_openapi` for endpoint overview
+   - Use `analyze_payload` to understand types
+
+2. **For new features:**
+   - Create controllers/types manually (tsoa workflow)
    - Use `scaffold_page` or `scaffold_component` for UI
 
-2. **For understanding code:**
-   - Use `analyze_payload` to understand types
-   - Use `analyze_openapi` for endpoint overview
-
 3. **For rapid prototyping:**
-   - Combine all tools for end-to-end feature creation
+   - Use `scaffold_page` to quickly create pages
+   - Use `scaffold_component` for reusable components
